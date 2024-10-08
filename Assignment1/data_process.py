@@ -76,7 +76,7 @@ for filepath in filepath_list:
                 slice_RGBN_normalized = slice_RGBN_normalized.astype(np.float16)
 
                 # calculate NDVI and append to the slice as the 5th channel
-                NDVI = (slice_RGBN_normalized[:, :, 3] - slice_RGBN_normalized[:, :, 0]) / (slice_RGBN_normalized[:, :, 3] + slice_RGBN_normalized[:, :, 0])
+                NDVI = (slice_RGBN_normalized[:, :, 3] - slice_RGBN_normalized[:, :, 0]) / (slice_RGBN_normalized[:, :, 3] + slice_RGBN_normalized[:, :, 0] + 1-10)
                 slice_RGBNN_normalized = np.concatenate((slice_RGBN_normalized, NDVI[:, :, np.newaxis]), axis=-1)
 
                 file_normalized.create_dataset(month, data=slice_RGBNN_normalized, compression="gzip", compression_opts=5)

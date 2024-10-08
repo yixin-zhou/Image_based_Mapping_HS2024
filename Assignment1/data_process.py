@@ -56,7 +56,7 @@ for filepath in filepath_list:
     # get the file name without suffix and its parent directory
     filename = os.path.basename(filepath).split('.')[0]
     parent_dir = os.path.dirname(filepath)
-    processed_filepath = os.path.join(parent_dir, f"{filename}_normalized.h5")
+    processed_filepath = os.path.join(parent_dir, 'data_normalized', f"{filename}_normalized.h5")
 
     with h5py.File(filepath, 'r') as file:
         with h5py.File(processed_filepath, 'a') as file_normalized:

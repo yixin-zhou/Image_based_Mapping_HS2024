@@ -128,6 +128,40 @@ def visualize_training_set(normalize_img, training_set, title=''):
 
 
 
+def plot_class_comparison(array1, array2, title, labels=None, savepath=None, show=False):
+    if labels is None:
+        labels = {0: 'background', 1: 'clouds', 2: 'cloud artefacts', 99: 'no label'}
+
+    colors = ['black', 'white', 'blue', 'red']
+    cmap = mcolors.ListedColormap(colors)
+    bounds = [-0.5, 0.5, 1.5, 2.5, 99.5]
+    norm = mcolors.BoundaryNorm(bounds, cmap.N)
+
+    array1 = np.where(array1 == 99, 3, array1)
+    array2 = np.where(array2 == 99, 3, array2)
+
+    fig, axs = plt.subplots(1, 2, figsize=(16, 8))
+
+    im1 = axs[0].imshow(array1, cmap=cmap, norm=norm)
+    axs[0].axis('on')
+    axs[0].set_title("ground truth")
+
+    im2 = axs[1].imshow(array2, cmap=cmap, norm=norm)
+    axs[1].axis('on')
+    axs[1].set_title("predict")
+
+    patches = [mpatches.Patch(color=colors[i], label=labels[k]) for i, k in enumerate([0, 1, 2, 99])]
+    axs[1].legend(handles=patches, loc='upper right', fontsize=12)
+
+    fig.suptitle(title, fontsize=16)
+
+    plt.tight_layout()
+
+    if savepath:
+        plt.savefig(savepath, dpi=300)
+
+    if show:
+        plt.show()
 
 
 

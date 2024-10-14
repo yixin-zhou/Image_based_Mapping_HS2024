@@ -6,8 +6,8 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 
 
-def model_performance(gt: np.ndarray, pred: np.ndarray, avg_method: str, labels: list, output_dic=None,
-                      skip_values=None):
+def model_performance(gt: np.ndarray, pred: np.ndarray, avg_method: str, labels: list, valid_area_mask: np.ndarray,
+                      month, output_dic=None, skip_values=None):
     '''
     Compute classification performance metrics and generate a confusion matrix heatmap along with evaluation results.
     :param gt:
@@ -18,6 +18,8 @@ def model_performance(gt: np.ndarray, pred: np.ndarray, avg_method: str, labels:
         The averaging method for calculating metrics. Must be one of 'micro', 'macro', or 'weighted'.
     :param labels:
         List of class labels, which will be used for labeling the confusion matrix's axes.
+    :param valid_area_mask:
+        A boolean array where True represents valid pixels and False represents invalid pixels.
     :param output_dic:
         Directory where the output results (heatmap and evaluation metrics) will be saved. If provided, results will be saved.
     :param skip_values:
@@ -31,14 +33,15 @@ def model_performance(gt: np.ndarray, pred: np.ndarray, avg_method: str, labels:
         - 'f1-score' : F1-score of the model.
         - 'kappa' : Cohen's Kappa score for agreement.
     '''
-    assert gt.shape == pred.shape, "The shape of the ground truth array and the prediction array should be the same."
+    assert gt.shape == pred.shape == valid_area_mask.shape, "The shapes of the ground truth, prediction, and valid_area_mask arrays should be the same."
     if avg_method not in ['micro', 'macro', 'weighted']:
         raise ValueError(f"Invalid avg_method '{avg_method}'. Expected one of: 'micro', 'macro', 'weighted'.")
 
     if skip_values is None:
         skip_values = []
 
-    mask = ~np.isin(gt, skip_values)
+    # Apply the valid area mask
+    mask = valid_area_mask & ~np.isin(gt, skip_values)
     gt_filtered = gt[mask]
     pred_filtered = pred[mask]
 
@@ -46,19 +49,17 @@ def model_performance(gt: np.ndarray, pred: np.ndarray, avg_method: str, labels:
     precision = precision_score(gt_filtered, pred_filtered, average=avg_method)
     recall = recall_score(gt_filtered, pred_filtered, average=avg_method)
     f1 = f1_score(gt_filtered, pred_filtered, average=avg_method)
-    kappa = cohen_kappa_score(gt_filtered, pred_filtered)
     cm = confusion_matrix(gt_filtered, pred_filtered, labels=np.arange(len(labels)))
 
     metrics = {'accuracy': accuracy,
                'precision': precision,
                'recall': recall,
-               'f1-score': f1,
-               'kappa': kappa}
+               'f1-score': f1}
 
     if output_dic is not None:
         os.makedirs(output_dic, exist_ok=True)
-        metric_savepath = os.path.join(output_dic, 'evaluation_metrics.txt')
-        heatmap_savepath = os.path.join(output_dic, 'heatmap.png')
+        metric_savepath = os.path.join(output_dic, f'evaluation_metrics_{month}.txt')
+        heatmap_savepath = os.path.join(output_dic, f'heatmap_{month}')
 
         with open(metric_savepath, 'w') as file:
             file.write(f'average method of metrics is {avg_method}\n')
@@ -66,7 +67,6 @@ def model_performance(gt: np.ndarray, pred: np.ndarray, avg_method: str, labels:
             file.write(f'Precision: {precision}\n')
             file.write(f'Recall: {recall}\n')
             file.write(f'F1-score: {f1}\n')
-            file.write(f'Kappa: {kappa}\n')
 
         print(f'The performance evaluation metrics are exported to {metric_savepath}')
 
@@ -79,7 +79,7 @@ def model_performance(gt: np.ndarray, pred: np.ndarray, avg_method: str, labels:
         cbar.outline.set_edgecolor('black')
         cbar.outline.set_linewidth(1)
 
-        plt.title(f'Accuracy = {accuracy:.3f}; Kappa = {kappa:.3f}', fontsize=16)
+        plt.title(f'Precision = {precision:.3f}; F1-score = {f1:.3f}', fontsize=16)
         plt.xlabel('Predicted', fontsize=14)
         plt.ylabel('Reference', fontsize=14)
 
@@ -90,6 +90,8 @@ def model_performance(gt: np.ndarray, pred: np.ndarray, avg_method: str, labels:
         print(f'The classification heatmap are exported to {heatmap_savepath}')
 
     return metrics
+
+
 
 
 if __name__ == '__main__':

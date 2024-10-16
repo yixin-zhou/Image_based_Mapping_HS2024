@@ -27,11 +27,10 @@ This repository contains code and notebooks related to the **Cloud Mask Predicti
 │   │   ├── train1_S2_valid_area.h5
 │   │   ├── train2_S2_valid_area.h5
 │   │   └── train3_S2_valid_area.h5
-│   └── .gitkeep
 ├── other/
 │   ├── data_explorer.ipynb       # Exploratory analysis on the dataset
 │   ├── morphological_experiments_masks.ipynb # Experimenting with masks using morphological operations
-│   └── .gitkeep
+│   ├── data_check.ipynb          # Ensures data consistency after normalization
 ├── result/
 │   ├── model/                    # Trained models saved as joblib files
 │   │   ├── rf_best_with_neighbor.joblib     # Model trained with neighbor features
@@ -39,15 +38,12 @@ This repository contains code and notebooks related to the **Cloud Mask Predicti
 │   ├── predict_cloud_mask/        # Predicted cloud masks for test data
 │   │   ├── test_predict_baseline.h5
 │   │   ├── test_predict_neighbor.h5
-│   └── .gitkeep
 ├── util/                         
 │   ├── evaluation.py             # Evaluation metrics and methods
 │   ├── features.py               # Feature extraction methods (including neighborhood stats)
 │   ├── tools.py                  # Helper functions and utilities for data processing
 │   ├── visualization.py          # Code for visualizing results, cloud masks, etc.
-│   └── .gitkeep
 ├── cloudfree_generation.ipynb     # Generates cloud-free images from predictions
-├── data_check.ipynb               # Ensures data consistency after normalization
 ├── data_process.py                # Normalizes and processes image data
 ├── evaluation.ipynb               # Evaluates the model's performance on the test data
 ├── generate_training_sets.py      # Generates training data and extracts relevant features

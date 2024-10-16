@@ -5,7 +5,7 @@ This repository contains code and notebooks related to the **Cloud Mask Predicti
 ![compare_Jan](https://gitlab.ethz.ch/image-based-mapping-hs2024/group3/-/raw/main/Assignment1/plots/compare_Jan.png)
 
 
-![](D:\ETH Zurich\HS2024\Image_based_Mapping\result\WhatsApp 图像2024-10-16于16.55.15_2c59cf47.jpg)
+![Cloud Free Image](https://gitlab.ethz.ch/image-based-mapping-hs2024/group3/-/raw/main/Assignment1/plots/cloud_free.jpg)
 
 ## Project Structure
 

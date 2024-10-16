@@ -1,0 +1,27 @@
+month_list:
+  - Jan
+  - Feb
+  - Mar
+  - Apr
+  - May
+  - Jun
+  - Jul
+  - Aug
+  - Sep
+  - Oct
+  - Nov
+  - Dec
+
+percentile: 95
+
+data_filelist:
+  - data/raw/train1_S2.h5
+  - data/raw/train2_S2.h5
+  - data/raw/train3_S2.h5
+  - data/raw/test_S2.h5
+
+cloud_mask_filepath:
+  - data/raw/test_CLOUD.h5
+  - data/raw/train1_CLOUD.h5
+  - data/raw/train2_CLOUD.h5
+  - data/raw/train3_CLOUD.h5

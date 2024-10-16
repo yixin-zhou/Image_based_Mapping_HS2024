@@ -2,8 +2,8 @@
 
 This repository contains code and notebooks related to the **Cloud Mask Prediction** task, part of a supervised learning assignment to detect clouds in Sentinel-2 satellite imagery. The goal of the project is to predict cloud-covered pixels and generate cloud-free images.
 
-![compare_Nov](https://gitlab.ethz.ch/image-based-mapping-hs2024/group3/-/blob/main/Assignment1/plots/compare_Jan.png
-)
+![compare_Jan](https://gitlab.ethz.ch/image-based-mapping-hs2024/group3/-/raw/main/Assignment1/plots/compare_Jan.png)
+
 
 ![](D:\ETH Zurich\HS2024\Image_based_Mapping\result\WhatsApp 图像2024-10-16于16.55.15_2c59cf47.jpg)
 

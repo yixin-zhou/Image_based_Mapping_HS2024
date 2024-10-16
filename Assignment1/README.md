@@ -6,7 +6,7 @@ This repository contains code and notebooks related to the **Cloud Mask Predicti
 
 
 <div align="center">
-  <img src="https://gitlab.ethz.ch/image-based-mapping-hs2024/group3/-/raw/main/Assignment1/plots/cloud_free.jpg" alt="Cloud Free Image" width="500"/>
+  <img src="https://gitlab.ethz.ch/image-based-mapping-hs2024/group3/-/raw/main/Assignment1/plots/cloud_free.jpg" alt="Cloud Free Image" width="400"/>
 </div>
 
 

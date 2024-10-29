@@ -82,10 +82,3 @@ if __name__ == '__main__':
 
     print(f"Execution time: {end_time - start_time} seconds")
     print(f"MSE: {eval['mse']}, RMSE: {eval['rmse']}, R^2: {eval['r2']}")
-
-
-
-
-
-
-

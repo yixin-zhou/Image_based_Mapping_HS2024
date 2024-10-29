@@ -1,0 +1,99 @@
+import matplotlib.pyplot as plt
+import numpy as np
+import seaborn as sns
+from util.eval import check_array_type
+import os
+
+
+def histogram2d(y_true, y_pred, title='', savepath=None, show=True, fontsize=13):
+    y_true = y_true.cpu().numpy() if check_array_type(y_true) == 'tensor' else y_true
+    y_pred = y_pred.cpu().numpy() if check_array_type(y_pred) == 'tensor' else y_pred
+
+    assert y_true.shape == y_pred.shape, f"The shape of y_pred({y_pred.shape}) and y_true({y_true.shape}) is different."
+    assert min(y_pred) > 0, "The minimum value of y_pred is lower than 0."
+
+    plt.figure(figsize=(6, 5))
+    ax = sns.histplot(x=y_true, y=y_pred, bins=100, pmax=0.9, cmap='Reds', cbar=True)
+
+    cbar = ax.collections[0].colorbar
+    cbar.set_label('Number of pixels', fontsize=fontsize)
+
+    max_value = max(np.max(y_true), np.max(y_pred))
+    plt.plot([0, max_value], [0, max_value], 'k--', linewidth=1)
+
+    plt.xlim(0, max_value)
+    plt.ylim(0, max_value)
+    plt.xlabel('Ground truth [m]', fontsize=fontsize)
+    plt.ylabel('Prediction [m]', fontsize=fontsize)
+    plt.title(title)
+    plt.tight_layout()
+
+    if savepath is not None:
+        dir = os.path.dirname(savepath)
+        os.makedirs(dir, exist_ok=True)
+        plt.savefig(savepath, dpi=300)
+        print(f"The 2D histplot has been saved to {savepath}")
+    if show:
+        plt.show()
+
+
+def visualize_1darray(y1, y2=None, y1_title='', y2_title=None, title='', cbar_label='', savepath=None, show=True, fontsize=13):
+    y1 = y1.cpu().numpy() if check_array_type(y1) == 'tensor' else y1
+    y1 = np.squeeze(y1)
+
+    if y2 is not None:
+        y2 = y2.cpu().numpy() if check_array_type(y2) == 'tensor' else y2
+        y2 = np.squeeze(y2)
+
+    if y2 is None:
+        fig, ax = plt.subplots(figsize=(6, 5), constrained_layout=True)
+        im = ax.imshow(y1, cmap='plasma')
+        cbar = plt.colorbar(im, ax=ax, shrink=1)
+        cbar.set_label(cbar_label, fontsize=fontsize)
+    else:
+        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 5), constrained_layout=True)
+
+        # print("y1 min:", np.min(y1), "y1 max:", np.max(y1))
+        # print("y2 min:", np.min(y2), "y2 max:", np.max(y2))
+
+        im1 = ax1.imshow(y1, cmap='plasma', vmin=np.nanmin([y1, y2]), vmax=np.nanmax([y1, y2]))
+        im2 = ax2.imshow(y2, cmap='plasma', vmin=np.nanmin([y1, y2]), vmax=np.nanmax([y1, y2]))
+
+        cbar = fig.colorbar(im2, ax=[ax1, ax2], orientation='vertical', shrink=1)
+        cbar.set_label(cbar_label, fontsize=fontsize)
+
+        ax1.set_xlabel(y1_title, fontsize=fontsize)
+        ax2.set_xlabel(y2_title, fontsize=fontsize)
+
+    fig.suptitle(title, fontsize=fontsize)
+
+    if savepath is not None:
+        dir = os.path.dirname(savepath)
+        os.makedirs(dir, exist_ok=True)
+        plt.savefig(savepath, dpi=300)
+        print(f"The visualized arrays have been saved to {savepath}")
+
+    if show:
+        plt.show()
+
+
+def visualize_true_color(true_color, title='', savepath=None, show=True, fontsize=13):
+    plt.figure(figsize=(6, 5))
+    plt.imshow(true_color[:,:,:3])
+    plt.axis('on')
+    plt.title(title)
+    plt.tight_layout()
+
+    if savepath is not None:
+        dir = os.path.dirname(savepath)
+        os.makedirs(dir, exist_ok=True)
+        plt.savefig(savepath, dpi=300)
+        print(f"The 2D histplot has been saved to {savepath}")
+    if show:
+        plt.show()
+
+
+
+if __name__ == '__main__':
+    data = np.random.rand(100, 100) * 60
+    visualize_1darray(data)

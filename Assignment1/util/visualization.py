@@ -6,26 +6,6 @@ import matplotlib.patches as mpatches
 from matplotlib.colors import ListedColormap
 
 
-def draw_rectangular(img, bbox, color='r', linewidth=2):
-    top_left = bbox[0]
-    bottom_right = bbox[1]
-    row_start, col_start = top_left
-    row_end, col_end = bottom_right
-
-    assert 0 <= row_start < row_end <= img.shape[0], "Invalid row coordinate."
-    assert 0 <= col_start < col_end <= img.shape[1], "Invalid column coordinate."
-
-    width = col_end - col_start
-    height = row_end - row_start
-
-    fig, ax = plt.subplots(figsize=(7, 7))
-    rect = patches.Rectangle((col_start, row_start), width, height, linewidth=linewidth, edgecolor=color,
-                             facecolor='none')
-    ax.imshow(img)
-    ax.add_patch(rect)
-    plt.show()
-
-
 def plot_true_color_and_cloud_mask(normalize_img, cloud_mask, title, savepath=None, show=False, labels=None):
     if labels is None:
         labels = {0: 'background', 1: 'clouds', 2: 'cloud artefacts', 99: 'no label'}

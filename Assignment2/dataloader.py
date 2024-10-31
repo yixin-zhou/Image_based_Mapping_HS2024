@@ -1,64 +1,77 @@
 import torch
-from torch.utils.data import Dataset, DataLoader
-import numpy as np
+from torch.utils.data import Dataset
+from torchvision import transforms
+import h5py
+
+class NormalizeTransform:
+    def __init__(self, sar=False):
+        self.rgbnir_transform = transforms.Normalize(mean=[0, 0, 0, 0],
+                                                     std=[1 / 255.0, 1 / 255.0, 1 / 255.0, 1 / 255.0])
+        self.sar = sar
+
+    def __call__(self, input_patch, label_patch):
+        rgbnir = input_patch[:4, :, :].float()
+        rgbnir = self.rgbnir_transform(rgbnir)
+        if self.sar:
+            vv = input_patch[4, :, :].float()
+            vh = input_patch[5, :, :].float()
+
+            vv = torch.log1p(vv.abs())  # log(1 + |VV|)
+            vh = torch.log1p(vh.abs())  # log(1 + |VH|)
+
+            input_patch = torch.cat([rgbnir, vv.unsqueeze(0), vh.unsqueeze(0)], dim=0)
+        else:
+            input_patch = rgbnir
+
+        return input_patch, label_patch
 
 
-class RemoteSensingDataset(Dataset):
-    def __init__(self, rgbnir_array, sar_array, label_array, patch_size=256, stride=128, transform=None):
-        self.rgbnir_array = rgbnir_array
-        self.sar_array = sar_array
-        self.label_array = label_array
+class SentinelDataset(Dataset):
+    def __init__(self, filepath, patch_size=128, stride=64,
+                 sar_dtype=torch.float32, rgbnir_dtype=torch.uint8,
+                 CH_dtype=torch.uint8, transform=None, sar=False):
+        self.filepath = filepath
         self.patch_size = patch_size
         self.stride = stride
+        with h5py.File(filepath, 'r') as f:
+            self.height, self.width = f['S1'].shape[:2]
+        self.num_patches_x = (self.width - self.patch_size) // self.stride + 1
+        self.num_patches_y = (self.height - self.patch_size) // stride + 1
+        self.sar_dtype = sar_dtype
+        self.rgbnir_dtype = rgbnir_dtype
+        self.CH_dtype = CH_dtype
         self.transform = transform
-
-        self.h, self.w, _ = rgbnir_array.shape
-        self.num_patches_x = (self.h - patch_size) // stride + 1
-        self.num_patches_y = (self.w - patch_size) // stride + 1
+        self.sar = sar
 
     def __len__(self):
         return self.num_patches_x * self.num_patches_y
 
     def __getitem__(self, idx):
-        x_idx = idx // self.num_patches_y
-        y_idx = idx % self.num_patches_y
-        x = x_idx * self.stride
-        y = y_idx * self.stride
+        row = (idx // self.num_patches_x) * self.stride
+        col = (idx % self.num_patches_x) * self.stride
 
-        rgbnir_patch = self.rgbnir_array[x:x + self.patch_size, y:y + self.patch_size, :]
-        sar_patch = self.sar_array[x:x + self.patch_size, y:y + self.patch_size, :]
-        label_patch = self.label_array[x:x + self.patch_size, y:y + self.patch_size]
+        with h5py.File(self.filepath, 'r') as f:
+            sar_patch = f['S1'][row:row+self.patch_size, col:col+self.patch_size, :]
+            rgbnir_patch = f['S2'][row:row+self.patch_size, col:col+self.patch_size, :]
+            label_patch = f['CH'][row:row+self.patch_size, col:col+self.patch_size, :]
 
-        rgbnir_patch = torch.tensor(rgbnir_patch, dtype=torch.float32).permute(2, 0, 1)
-        sar_patch = torch.tensor(sar_patch, dtype=torch.float32).permute(2, 0, 1)
-        label_patch = torch.tensor(label_patch, dtype=torch.long)
+        sar_patch = torch.from_numpy(sar_patch).to(self.sar_dtype)
+        rgbnir_patch = torch.from_numpy(rgbnir_patch).to(self.rgbnir_dtype)
+        label_patch = torch.from_numpy(label_patch).to(self.CH_dtype)
 
-        combined_input = torch.cat([rgbnir_patch, sar_patch], dim=0)
+        if self.sar:
+            input_patch = torch.cat([rgbnir_patch, sar_patch], dim=2).permute(2, 0, 1)
+        else:
+            input_patch = rgbnir_patch.permute(2, 0, 1)
+
+        if torch.isnan(input_patch).any():
+            return self.__getitem__((idx + 1) % len(self))
 
         if self.transform:
-            combined_input = self.transform(combined_input)
-            label_patch = self.transform(label_patch)
+            input_patch, label_patch = self.transform(input_patch, label_patch)
 
-        return combined_input, label_patch
+        label_patch = label_patch.squeeze()
+
+        return input_patch, label_patch
 
 
-if __name__ == '__main__':
-    rgbnir_array = np.random.rand(16000, 16000, 4)
-    sar_array = np.random.rand(16000, 16000, 2)
-    label_array = np.random.randint(0, 2, (16000, 16000))
-
-    rgbnir_array2 = np.random.rand(16000, 16000, 4)
-    sar_array2 = np.random.rand(16000, 16000, 2)
-    label_array2 = np.random.randint(0, 2, (16000, 16000))
-
-    rgbnir_array3 = np.random.rand(16000, 16000, 4)
-    sar_array3 = np.random.rand(16000, 16000, 2)
-    label_array3 = np.random.randint(0, 2, (16000, 16000))
-
-    dataset = RemoteSensingDataset(rgbnir_array, sar_array, label_array, patch_size=256)
-    dataloader = DataLoader(dataset, batch_size=8, shuffle=True, num_workers=4, pin_memory=True)
-
-    for batch in dataloader:
-        inputs, labels = batch
-        print(inputs.shape, labels.shape)
-        break

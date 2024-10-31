@@ -1,87 +1,90 @@
 import torch
 import torch.nn as nn
+import torch.optim as optim
+from dataset import SentinelDataset, NormalizeTransform
+from torch.utils.data import DataLoader, ConcatDataset
+from model import baselineUNet
+from util.tool import seed
+from tqdm import tqdm
+import wandb
 
-from torch.utils.data import DataLoader, random_split
-from util.model import FCN, UNet
-from util.dataset import BasicDataset
+WANDB_KEY = '78ca1f862ad9d2da640d58d1d18e1162a9358659'
+SEED = 42
+SAR = True
+PATCH_SIZE = 128
+STRIDE = 64
+BATCH_SIZE = 128
+NUM_WORKERS = 10
+NUM_EPOCHS = 100
+LEARNING_RATE = 1e-3
 
-def main():
-    train_modes = {'baseline_4channels': 0, 'baseline_6channels': 1, 'DNN_4channels': 2, 'DNN_6channels': 3}
-    train_mode_num = ... ###
+wandb.login(key=WANDB_KEY)
 
-    if train_mode_num ==0:
-        in_channels = 4
-        model = FCN(in_channels, 1)
-    elif train_mode_num == 1:
-        in_channels = 6
-        model = FCN(in_channels, 1)
-    elif train_mode_num == 2:
-        in_channels = 4
-        model = UNet(in_channels, 1)
-    elif train_mode_num == 3:
-        in_channels = 6
-        model = UNet(in_channels, 1)
+wandb.init(project="baselineUnet", config={
+    "learning_rate": LEARNING_RATE,
+    "epochs": NUM_EPOCHS,
+    "batch_size": BATCH_SIZE,
+    "patch_size": PATCH_SIZE,
+    "stride": STRIDE,
+    "sar_included": SAR
+})
 
-    # create datasets and split into training and validation sets
-    dataset = BasicDataset(images_dir='...', CHs_dir='...')
 
-    train_size = int(0.8 * len(dataset))
-    val_size = len(dataset) - train_size
-    train_dataset, val_dataset = random_split(dataset, [train_size, val_size], generator=torch.Generator().manual_seed(42))
+seed(SEED) # Guarantee the reproductivity of deep learning algorithm
 
-    # create dataloaders
-    train_dataloader = DataLoader(train_dataset, batch_size=8, shuffle=True)
-    val_dataloader = DataLoader(val_dataset, batch_size=8, shuffle=False)
+normalize_transform = NormalizeTransform(sar=SAR)
 
-    # define loss function, optimizer, and learning rate scheduler
-    criterion = nn.MSELoss()
-    optimizer = torch.optim.Adam(model.parameters(), lr=0.001, weight_decay=1e-5)
+train_dataset = ConcatDataset(
+    [SentinelDataset(filepath=f'data/train{i}_train.h5', patch_size=PATCH_SIZE, stride=STRIDE, transform=normalize_transform, sar=SAR)
+     for i in range(1, 4)]
+)
 
-    # train the model
-    for epoch in range(100):
-        model.train()
-        epoch_loss = 0
+val_dataset = ConcatDataset(
+    [SentinelDataset(filepath=f'data/train{i}_validation.h5', patch_size=PATCH_SIZE, stride=STRIDE, transform=normalize_transform, sar=SAR)
+     for i in range(1, 4)]
+)
 
-        for i, (img_patch, CH_patch) in enumerate(train_dataloader):
-            img_patch = img_patch.to(device)
-            CH_patch = CH_patch.to(device)
+train_loader = DataLoader(train_dataset, batch_size=BATCH_SIZE, shuffle=True, num_workers=NUM_WORKERS)
+val_loader = DataLoader(val_dataset, batch_size=BATCH_SIZE, shuffle=False, num_workers=NUM_WORKERS)
 
-            output = model(img_patch)
-            loss = criterion(output, CH_patch)
-            optimizer.zero_grad()
-            loss.backward()
-            optimizer.step()
+device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+model = baselineUNet(in_channels=6 if SAR else 4, out_channels=1).to(device)
+criterion = nn.MSELoss()
+optimizer = optim.Adam(model.parameters(), lr=LEARNING_RATE)
 
-            epoch_loss += loss.item()
+for epoch in range(NUM_EPOCHS):
+    model.train()
+    running_loss = 0.0
 
-        print(f'Epoch {epoch+1}, Loss: {epoch_loss/len(train_dataloader)}')
+    for batch_idx, (input_patch, label_patch) in enumerate(tqdm(train_loader, desc=f"Training Epoch {epoch+1}/{NUM_EPOCHS}")):
+        input_patch, label_patch = input_patch.to(device), label_patch.to(device)
 
-        if (epoch+1) % 10 == 0:
-            model.eval()
-            val_loss = 0
+        outputs = model(input_patch).squeeze()
+        loss = criterion(outputs, label_patch.float())
 
-            with torch.no_grad():
-                for i, (img_patch, CH_patch) in enumerate(val_dataloader):
-                    img_patch = img_patch.to(device)
-                    CH_patch = CH_patch.to(device)
+        optimizer.zero_grad()
+        loss.backward()
+        optimizer.step()
 
-                    output = model(img_patch)
-                    loss = criterion(output, CH_patch)
+        running_loss += loss.item()
 
-                    val_loss += loss.item()
+    train_loss = running_loss / len(train_loader)
 
-            print(f'Validation Loss: {val_loss/len(val_dataloader)}')
+    model.eval()
+    val_loss = 0.0
+    with torch.no_grad():
+        for input_patch, label_patch in val_loader:
+            input_patch, label_patch = input_patch.to(device), label_patch.to(device)
 
-        # save the model with the best validation loss
-        if epoch == 0:
-            best_val_loss = val_loss
-        elif val_loss < best_val_loss:
-            best_val_loss = val_loss
-            torch.save(model.state_dict(), f'best_model_epoch{epoch+1}.pth')
+            outputs = model(input_patch).squeeze()
+            loss = criterion(outputs, label_patch.float())
+            val_loss += loss.item()
+    val_loss /= len(val_loader)
 
-    # save the final model
-    torch.save(model.state_dict(), 'final_model.pth')
+    wandb.log({"Training Loss": train_loss, "Validation Loss": val_loss, "Epoch": epoch + 1})
+    tqdm.write(f"Epoch [{epoch + 1}/{NUM_EPOCHS}], Training Loss: {train_loss}, Validation Loss: {val_loss}")
 
-if __name__ == '__main__':
-    device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
-    main()
+torch.save(model, "baselineUnet.pth")
+wandb.save("baselineUnet.pth")
+print("Training completed.")
+wandb.finish()

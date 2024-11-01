@@ -91,6 +91,13 @@ def split_merge_hdf5():
 
         print(f"train{i}_S2_cloudfree.h5 has been split into data/train{i}_train.h5 and data/train{i}_validation.h5")
 
+    # Merge the test data
+    rgbnir = handles['test']['rgbnir']['cloudfree']
+    sar = handles['test']['sar']['yearly']
+    label = handles['test']['CH']['CH']
+
+    save_hdf5_file('data/test.h5', rgbnir, sar, label)
+
 
 def main():
     generate_yearly_composite_s1()

@@ -29,7 +29,7 @@ class NormalizeTransform:
 class SentinelDataset(Dataset):
     def __init__(self, filepath, patch_size=128, stride=64,
                  sar_dtype=torch.float32, rgbnir_dtype=torch.uint8,
-                 CH_dtype=torch.uint8, transform=None, sar=False):
+                 CH_dtype=torch.uint8, transform=None, sar=False, row_col=False):
         self.filepath = filepath
         self.patch_size = patch_size
         self.stride = stride
@@ -42,6 +42,7 @@ class SentinelDataset(Dataset):
         self.CH_dtype = CH_dtype
         self.transform = transform
         self.sar = sar
+        self.row_col = row_col
 
     def __len__(self):
         return self.num_patches_x * self.num_patches_y
@@ -72,6 +73,9 @@ class SentinelDataset(Dataset):
 
         label_patch = label_patch.squeeze()
 
-        return input_patch, label_patch
+        if self.row_col:
+            return input_patch, label_patch, row, col
+        else:
+            return input_patch, label_patch
 
 

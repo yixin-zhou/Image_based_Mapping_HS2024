@@ -9,11 +9,11 @@ from dataset import SentinelDataset, NormalizeTransform
 from torch.utils.data import DataLoader
 from tqdm import tqdm
 
-MODEL_NAME = "baselineUnet"
-SAVE_SPACE = 'result/baselineUnet'
+MODEL_NAME = "baselineUnet_NO_SAR"
+SAVE_SPACE = f'result/{MODEL_NAME}'
 WANDB_KEY = '78ca1f862ad9d2da640d58d1d18e1162a9358659'
 SEED = 42
-SAR = True
+SAR = False
 RAW_COL = True
 PATCH_SIZE = 128
 STRIDE = 128

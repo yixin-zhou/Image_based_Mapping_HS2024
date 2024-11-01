@@ -1,0 +1,85 @@
+import os
+import h5py
+import torch
+import numpy as np
+from util.tool import seed
+from util.eval import model_evaluation
+from util.visualization import histogram2d, visualize_1darray, visualize_loss_curve
+from dataset import SentinelDataset, NormalizeTransform
+from torch.utils.data import DataLoader
+from tqdm import tqdm
+
+MODEL_NAME = "baselineUnet"
+SAVE_SPACE = 'result/baselineUnet'
+WANDB_KEY = '78ca1f862ad9d2da640d58d1d18e1162a9358659'
+SEED = 42
+SAR = True
+RAW_COL = True
+PATCH_SIZE = 128
+STRIDE = 128
+BATCH_SIZE = 128
+NUM_WORKERS = 10
+NUM_EPOCHS = 100
+LEARNING_RATE = 1e-3
+
+seed(SEED)
+os.makedirs(SAVE_SPACE, exist_ok=True)
+
+pth_path = os.path.join(SAVE_SPACE, MODEL_NAME+'.pth')
+device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+model = torch.load(pth_path).to(device)
+model.eval()
+
+normalize_transform = NormalizeTransform(sar=SAR)
+testset = SentinelDataset(filepath='data/test.h5',
+                          patch_size=PATCH_SIZE,
+                          stride=STRIDE,
+                          transform=normalize_transform,
+                          sar=SAR,
+                          row_col=RAW_COL)
+
+testloader = DataLoader(testset, batch_size=BATCH_SIZE, shuffle=False, num_workers=NUM_WORKERS)
+
+original_height, original_width = testset.height, testset.width
+output_CH = torch.zeros((original_height, original_width), dtype=torch.float32, device=device)
+counts = torch.zeros((original_height, original_width), dtype=torch.float32, device=device)
+
+with torch.no_grad():
+    for patches, _, rows, cols in tqdm(testloader, desc='Predicting for test data'):
+        patches = patches.to(device)
+        outputs = model(patches).squeeze()
+
+        for output, row, col in zip(outputs, rows, cols):
+            output_CH[row:row + PATCH_SIZE, col:col + PATCH_SIZE] += output
+            counts[row:row + PATCH_SIZE, col:col + PATCH_SIZE] += 1
+
+output_CH /= torch.maximum(counts, torch.ones_like(counts))
+
+ground_truth = np.squeeze(h5py.File('data/test.h5', 'r')['CH'][:])
+results = model_evaluation(y_true=ground_truth,
+                           y_pred=output_CH)
+
+
+txt_save = os.path.join(SAVE_SPACE, 'test_results.txt')
+with open(txt_save, 'w') as f:
+    f.write(f"MSE={results['mse']}\n")
+    f.write(f"RMSE={results['rmse']}\n")
+    f.write(f"R2={results['r2']}\n")
+print(f'The test results have been saved to {txt_save}')
+print(f"MSE={results['mse']}, RMSE={results['rmse']}, R2={results['r2']}")
+
+
+histogram2d(y_true=ground_truth,
+            y_pred=output_CH,
+            savepath=os.path.join(SAVE_SPACE, 'test_R2_histogram.png'),
+            show=False)
+
+visualize_1darray(y1=output_CH,
+                  cbar_label='Height [m]',
+                  savepath=os.path.join(SAVE_SPACE, "predicted_test_canopy_height.png"),
+                  show=False)
+
+visualize_1darray(y1=ground_truth-output_CH.cpu().numpy(),
+                  cbar_label='Height [m]',
+                  savepath=os.path.join(SAVE_SPACE, "error_map.png"),
+                  show=False)

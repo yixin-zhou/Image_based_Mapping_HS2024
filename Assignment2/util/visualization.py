@@ -22,7 +22,7 @@ def draw_rectangular(img, bbox, title='', color='r', linewidth=2):
     fig, ax = plt.subplots(figsize=(6, 6))
     rect = patches.Rectangle((col_start, row_start), width, height, linewidth=linewidth, edgecolor=color,
                              facecolor='none')
-    ax.imshow(img[:,:,:3])
+    ax.imshow(img[:, :, :3])
     ax.add_patch(rect)
     plt.title(title)
     plt.tight_layout()
@@ -64,7 +64,8 @@ def histogram2d(y_true, y_pred, title='', savepath=None, show=True, fontsize=13)
         plt.show()
 
 
-def visualize_1darray(y1, y2=None, y1_title='', y2_title=None, title='', cbar_label='', savepath=None, show=True, fontsize=13):
+def visualize_1darray(y1, y2=None, y1_title='', y2_title=None, title='', cbar_label='', savepath=None, show=True,
+                      fontsize=13):
     y1 = y1.cpu().numpy() if check_array_type(y1) == 'tensor' else y1
     y1 = np.squeeze(y1)
 
@@ -106,7 +107,7 @@ def visualize_1darray(y1, y2=None, y1_title='', y2_title=None, title='', cbar_la
 
 def visualize_true_color(true_color, title='', savepath=None, show=True, fontsize=13):
     plt.figure(figsize=(6, 5))
-    plt.imshow(true_color[:,:,:3])
+    plt.imshow(true_color[:, :, :3])
     plt.axis('on')
     plt.title(title)
     plt.tight_layout()
@@ -127,6 +128,7 @@ def visualize_loss_curve(train_losses, val_losses, title='', savepath=None, show
     plt.xlabel('Epoch')
     plt.ylabel('Loss')
     plt.title(title)
+    plt.legend()
     plt.tight_layout()
     if savepath is not None:
         dir = os.path.dirname(savepath)

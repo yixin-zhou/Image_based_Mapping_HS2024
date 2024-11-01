@@ -3,6 +3,30 @@ import numpy as np
 import seaborn as sns
 from util.eval import check_array_type
 import os
+import matplotlib.patches as patches
+import re
+
+
+def draw_rectangular(img, bbox, title='', color='r', linewidth=2):
+    top_left = bbox[0]
+    bottom_right = bbox[1]
+    row_start, col_start = top_left
+    row_end, col_end = bottom_right
+
+    assert 0 <= row_start < row_end <= img.shape[0], "Invalid row coordinate."
+    assert 0 <= col_start < col_end <= img.shape[1], "Invalid column coordinate."
+
+    width = col_end - col_start
+    height = row_end - row_start
+
+    fig, ax = plt.subplots(figsize=(6, 6))
+    rect = patches.Rectangle((col_start, row_start), width, height, linewidth=linewidth, edgecolor=color,
+                             facecolor='none')
+    ax.imshow(img[:,:,:3])
+    ax.add_patch(rect)
+    plt.title(title)
+    plt.tight_layout()
+    plt.show()
 
 
 def histogram2d(y_true, y_pred, title='', savepath=None, show=True, fontsize=13):
@@ -10,7 +34,10 @@ def histogram2d(y_true, y_pred, title='', savepath=None, show=True, fontsize=13)
     y_pred = y_pred.cpu().numpy() if check_array_type(y_pred) == 'tensor' else y_pred
 
     assert y_true.shape == y_pred.shape, f"The shape of y_pred({y_pred.shape}) and y_true({y_true.shape}) is different."
-    assert min(y_pred) > 0, "The minimum value of y_pred is lower than 0."
+    # assert np.min(y_pred) > 0, "The minimum value of y_pred is lower than 0."
+
+    y_true = y_true.flatten()
+    y_pred = y_pred.flatten()
 
     plt.figure(figsize=(6, 5))
     ax = sns.histplot(x=y_true, y=y_pred, bins=100, pmax=0.9, cmap='Reds', cbar=True)
@@ -92,6 +119,22 @@ def visualize_true_color(true_color, title='', savepath=None, show=True, fontsiz
     if show:
         plt.show()
 
+
+def visualize_loss_curve(train_losses, val_losses, title='', savepath=None, show=True):
+    plt.figure(figsize=(6, 5))
+    plt.plot(train_losses, label='Training Loss')
+    plt.plot(val_losses, label='Validation Loss')
+    plt.xlabel('Epoch')
+    plt.ylabel('Loss')
+    plt.title(title)
+    plt.tight_layout()
+    if savepath is not None:
+        dir = os.path.dirname(savepath)
+        os.makedirs(dir, exist_ok=True)
+        plt.savefig(savepath, dpi=300)
+        print(f'The train/val loss curve has been saved to {savepath}')
+    if show:
+        plt.show()
 
 
 if __name__ == '__main__':

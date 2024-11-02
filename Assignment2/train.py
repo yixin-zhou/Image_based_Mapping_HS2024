@@ -11,8 +11,9 @@ from tqdm import tqdm
 import wandb
 from util.visualization import visualize_loss_curve
 
-MODEL_NAME = "baselineUnet_NO_SAR"
-SAVE_SPACE = f'result/{MODEL_NAME}'
+MODEL_NAME = "Unet"
+PROJECT_NAME = f"baseline_without_SAR"
+SAVE_SPACE = f'result/{MODEL_NAME}/{PROJECT_NAME}'
 WANDB_KEY = '78ca1f862ad9d2da640d58d1d18e1162a9358659'
 SEED = 42
 SAR = False
@@ -29,6 +30,7 @@ wandb.login(key=WANDB_KEY)
 
 config = {
     "model": MODEL_NAME,
+    'name': PROJECT_NAME,
     "learning_rate": LEARNING_RATE,
     "epochs": NUM_EPOCHS,
     "batch_size": BATCH_SIZE,
@@ -37,7 +39,7 @@ config = {
     "sar_included": SAR
 }
 
-wandb.init(project=MODEL_NAME, config=config)
+wandb.init(project=MODEL_NAME, name=PROJECT_NAME, config=config)
 
 seed(SEED)
 os.makedirs(SAVE_SPACE, exist_ok=True)

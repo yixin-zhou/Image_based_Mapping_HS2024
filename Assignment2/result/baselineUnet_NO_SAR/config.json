@@ -1,0 +1,9 @@
+{
+    "model": "baselineUnet_NO_SAR",
+    "learning_rate": 0.001,
+    "epochs": 100,
+    "batch_size": 128,
+    "patch_size": 128,
+    "stride": 64,
+    "sar_included": false
+}

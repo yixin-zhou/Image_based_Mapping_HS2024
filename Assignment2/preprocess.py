@@ -146,10 +146,10 @@ def calculate_SAR_stat():
 
 
 def main():
-    # generate_yearly_composite_s1()
+    generate_yearly_composite_s1()
     calculate_SAR_stat()
-    # interpolate_SAR_files()
-    # split_merge_hdf5()
+    interpolate_SAR_files()
+    split_merge_hdf5()
 
 
 main()

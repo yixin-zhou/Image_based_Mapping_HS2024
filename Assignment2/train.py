@@ -18,10 +18,10 @@ SEED = 42
 SAR = False
 RAW_COL = False
 PATCH_SIZE = 128
-STRIDE = 128
+STRIDE = 96
 BATCH_SIZE = 128
 NUM_WORKERS = 10
-NUM_EPOCHS = 100
+NUM_EPOCHS = 200
 LEARNING_RATE = 1e-3
 L2_LAMDA = 0.01
 
@@ -83,7 +83,7 @@ criterion = nn.MSELoss()
 
 optimizer = optim.Adam(model.parameters(), lr=LEARNING_RATE,  weight_decay=L2_LAMDA)
 
-scheduler = optim.lr_scheduler.ReduceLROnPlateau(optimizer, mode='min', factor=0.1, patience=5, verbose=True)
+scheduler = optim.lr_scheduler.ReduceLROnPlateau(optimizer, mode='min', factor=0.1, patience=5)
 
 
 best_val_loss = float('inf')
@@ -99,8 +99,8 @@ for epoch in range(NUM_EPOCHS):
             tqdm(train_loader, desc=f"Training Epoch {epoch + 1}/{NUM_EPOCHS}")):
         input_patch, label_patch = input_patch.to(device), label_patch.to(device)
 
-        outputs = model(input_patch).squeeze().round().int()
-        loss = criterion(outputs.float(), label_patch.float())
+        outputs = model(input_patch).squeeze()
+        loss = criterion(outputs, label_patch.float())
 
         optimizer.zero_grad()
         loss.backward()
@@ -116,8 +116,8 @@ for epoch in range(NUM_EPOCHS):
         for input_patch, label_patch in val_loader:
             input_patch, label_patch = input_patch.to(device), label_patch.to(device)
 
-            outputs = model(input_patch).squeeze().round().int()  # Once: outputs = model(input_patch).squeeze()
-            loss = criterion(outputs.float(), label_patch.float())
+            outputs = model(input_patch).squeeze()
+            loss = criterion(outputs, label_patch.float())
             val_loss += loss.item()
     val_loss /= len(val_loader)
     scheduler.step(val_loss)

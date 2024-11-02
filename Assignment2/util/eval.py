@@ -51,6 +51,9 @@ def model_evaluation(y_true, y_pred, valid_area_mask=None, return_type='tensor')
         y_true = y_true[mask]
         y_pred = y_pred[mask]
 
+    y_true = y_true.float()
+    y_pred = y_pred.float()
+
     mse_metric = MeanSquaredError().cuda()
     r2_metric = R2Score().cuda()
 

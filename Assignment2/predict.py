@@ -25,12 +25,15 @@ LEARNING_RATE = 1e-3
 seed(SEED)
 os.makedirs(SAVE_SPACE, exist_ok=True)
 
-pth_path = os.path.join(SAVE_SPACE, MODEL_NAME+'.pth')
+pth_path = os.path.join(SAVE_SPACE, MODEL_NAME+'_best.pth')
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 model = torch.load(pth_path).to(device)
 model.eval()
 
-normalize_transform = NormalizeTransform(sar=SAR)
+normalize_transform = NormalizeTransform(sar=SAR,
+                               sar_mean=[-19.03321647644043, -12.657920837402344],
+                               sar_std=[2.542234420776367, 2.131223678588867])
+
 testset = SentinelDataset(filepath='data/test.h5',
                           patch_size=PATCH_SIZE,
                           stride=STRIDE,
@@ -41,13 +44,13 @@ testset = SentinelDataset(filepath='data/test.h5',
 testloader = DataLoader(testset, batch_size=BATCH_SIZE, shuffle=False, num_workers=NUM_WORKERS)
 
 original_height, original_width = testset.height, testset.width
-output_CH = torch.zeros((original_height, original_width), dtype=torch.float32, device=device)
-counts = torch.zeros((original_height, original_width), dtype=torch.float32, device=device)
+output_CH = torch.zeros((original_height, original_width), dtype=torch.int, device=device)
+counts = torch.zeros((original_height, original_width), dtype=torch.int, device=device)
 
 with torch.no_grad():
     for patches, _, rows, cols in tqdm(testloader, desc='Predicting for test data'):
         patches = patches.to(device)
-        outputs = model(patches).squeeze()
+        outputs = model(patches).squeeze().round().int()
 
         for output, row, col in zip(outputs, rows, cols):
             output_CH[row:row + PATCH_SIZE, col:col + PATCH_SIZE] += output

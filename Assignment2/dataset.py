@@ -2,12 +2,16 @@ import torch
 from torch.utils.data import Dataset
 from torchvision import transforms
 import h5py
+from torch.utils.data import DataLoader
+
 
 class NormalizeTransform:
-    def __init__(self, sar=False):
+    def __init__(self, sar=False, sar_mean=None, sar_std=None):
         self.rgbnir_transform = transforms.Normalize(mean=[0, 0, 0, 0],
                                                      std=[1 / 255.0, 1 / 255.0, 1 / 255.0, 1 / 255.0])
         self.sar = sar
+        self.sar_mean = sar_mean
+        self.sar_std = sar_std
 
     def __call__(self, input_patch, label_patch):
         rgbnir = input_patch[:4, :, :].float()
@@ -16,8 +20,8 @@ class NormalizeTransform:
             vv = input_patch[4, :, :].float()
             vh = input_patch[5, :, :].float()
 
-            vv = torch.log1p(vv.abs())  # log(1 + |VV|)
-            vh = torch.log1p(vh.abs())  # log(1 + |VH|)
+            vv = (vv - self.sar_mean[0]) / self.sar_std[0]
+            vh = (vh - self.sar_mean[1]) / self.sar_std[1]
 
             input_patch = torch.cat([rgbnir, vv.unsqueeze(0), vh.unsqueeze(0)], dim=0)
         else:
@@ -77,5 +81,3 @@ class SentinelDataset(Dataset):
             return input_patch, label_patch, row, col
         else:
             return input_patch, label_patch
-
-

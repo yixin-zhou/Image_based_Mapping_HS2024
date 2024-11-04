@@ -126,24 +126,25 @@ def interpolate_SAR_files():
         interpolate_SAR_nan(SAR_filename, output_path)
 
 
-def calculate_sar_mean_std(sar_array):
-    vv_channel = sar_array[:,:, 0].flatten()
-    vh_channel = sar_array[:,:, 1].flatten()
-
-    vv_mean, vv_std = np.nanmean(vv_channel), np.nanstd(vv_channel)
-    vh_mean, vh_std = np.nanmean(vh_channel), np.nanstd(vh_channel)
-
-    return (vv_mean, vh_mean), (vv_std, vh_std)
-
-
 def calculate_SAR_stat():
+    vv_values = []
+    vh_values = []
+
     for file in files:
         filepath = f'data/S1/{file}_S1_yearly.h5'
         with h5py.File(filepath, 'r') as f:
-            sar_array=f['yearly'][:]
-            (vv_mean, vh_mean), (vv_std, vh_std) = calculate_sar_mean_std(sar_array)
-            print(f'For {file}, VV_mean={vv_mean}, VV_std={vv_std}, VH_mean={vh_mean}, VH_std={vh_std}')
+            sar_array = f['yearly'][:]
+            vv_values.append(sar_array[:, :, 0].flatten())
+            vh_values.append(sar_array[:, :, 1].flatten())
 
+    vv_values = np.concatenate(vv_values)
+    vh_values = np.concatenate(vh_values)
+
+    vv_mean, vv_std = np.nanmean(vv_values), np.nanstd(vv_values)
+    vh_mean, vh_std = np.nanmean(vh_values), np.nanstd(vh_values)
+
+    print(f"Global VV_mean={vv_mean}, VV_std={vv_std}, VH_mean={vh_mean}, VH_std={vh_std}")
+    return (vv_mean, vh_mean), (vv_std, vh_std)
 
 def main():
     generate_yearly_composite_s1()

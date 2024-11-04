@@ -60,3 +60,15 @@ def calculate_SAR_stat():
     return (vv_mean, vh_mean), (vv_std, vh_std)
 
 
+def channel_num(SAR, extra_feature):
+    if SAR:
+        if extra_feature:
+            return 8
+        else:
+            return 6
+    else:
+        if extra_feature:
+            return 5
+        else:
+            return 4
+

@@ -32,7 +32,8 @@ device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 model = torch.load(pth_path).to(device)
 model.eval()
 
-sar_mean, sar_std = calculate_SAR_stat()
+sar_mean = (-18.764083862304688, -12.485699653625488)
+sar_std = (2.1547586917877197, 1.8342583179473877)
 
 normalize_transform = NormalizeTransform(sar=SAR, sar_mean=sar_mean, sar_std=sar_std)
 

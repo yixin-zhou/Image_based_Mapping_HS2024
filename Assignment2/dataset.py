@@ -33,14 +33,18 @@ class NormalizeTransform:
                 vh = (vh - self.sar_mean[1]) / self.sar_std[1]
 
                 polarization_ratio = input_patch[7, :, :].float()
-                ndvi = input_patch[7, :, :].float()
+                ndvi = input_patch[6, :, :].float()
 
                 input_patch = torch.cat([rgbnir, vv.unsqueeze(0),
                                          vh.unsqueeze(0),
                                          polarization_ratio.unsqueeze(0),
                                          ndvi.unsqueeze(0)], dim=0)
         else:
-            input_patch = rgbnir
+            if not self.extra_feature:
+                input_patch = rgbnir
+            else:
+                ndvi = input_patch[4, :, :].float()
+                input_patch = torch.cat([rgbnir, ndvi.unsqueeze(0)], dim=0)
 
         return input_patch, label_patch
 
@@ -95,7 +99,7 @@ class SentinelDataset(Dataset):
                 input_patch = torch.cat([rgbnir_patch, sar_patch], dim=-1).permute(2, 0, 1)
         else:
             if self.extra_feature:
-                input_patch = torch.cat([rgbnir_patch, ndvi, polarization_ratio], dim=-1).permute(2, 0, 1)
+                input_patch = torch.cat([rgbnir_patch, ndvi], dim=-1).permute(2, 0, 1)
             else:
                 input_patch = rgbnir_patch.permute(2, 0, 1)
 

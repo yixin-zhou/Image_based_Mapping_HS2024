@@ -38,11 +38,25 @@ def bilinear_interpolate_nan(array, inpaint_radius=32):
     return filled_array
 
 
-def calculate_sar_mean_std(sar_array):
-    vv_channel = sar_array[..., 0].flatten()
-    vh_channel = sar_array[..., 1].flatten()
+def calculate_SAR_stat():
+    files = ['train1', 'train2', 'train3', 'test']
+    vv_values = []
+    vh_values = []
 
-    vv_mean, vv_std = vv_channel.mean().item(), vv_channel.std().item()
-    vh_mean, vh_std = vh_channel.mean().item(), vh_channel.std().item()
+    for file in files:
+        filepath = f'data/S1/{file}_S1_yearly.h5'
+        with h5py.File(filepath, 'r') as f:
+            sar_array = f['yearly'][:]
+            vv_values.append(sar_array[:, :, 0].flatten())
+            vh_values.append(sar_array[:, :, 1].flatten())
 
+    vv_values = np.concatenate(vv_values)
+    vh_values = np.concatenate(vh_values)
+
+    vv_mean, vv_std = np.nanmean(vv_values), np.nanstd(vv_values)
+    vh_mean, vh_std = np.nanmean(vh_values), np.nanstd(vh_values)
+
+    print(f"Global VV_mean={vv_mean}, VV_std={vv_std}, VH_mean={vh_mean}, VH_std={vh_std}")
     return (vv_mean, vh_mean), (vv_std, vh_std)
+
+

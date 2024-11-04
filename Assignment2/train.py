@@ -5,24 +5,25 @@ import torch.nn as nn
 import torch.optim as optim
 from dataset import SentinelDataset, NormalizeTransform
 from torch.utils.data import DataLoader, ConcatDataset
-from model import baselineUNet
-from util.tool import seed
+from model import baselineUNet, ImprovedUNet
+from util.tool import seed, calculate_SAR_stat
 from tqdm import tqdm
 import wandb
 from util.visualization import visualize_loss_curve
 
 MODEL_NAME = "Unet"
-PROJECT_NAME = f"baseline_without_SAR"
+PROJECT_NAME = f"improved_with_SAR"
 SAVE_SPACE = f'result/{MODEL_NAME}/{PROJECT_NAME}'
 WANDB_KEY = '78ca1f862ad9d2da640d58d1d18e1162a9358659'
 SEED = 42
-SAR = False
+SAR = True
 RAW_COL = False
+EXTRA_FEATURE = False
 PATCH_SIZE = 128
 STRIDE = 96
 BATCH_SIZE = 128
 NUM_WORKERS = 10
-NUM_EPOCHS = 200
+NUM_EPOCHS = 100
 LEARNING_RATE = 1e-3
 L2_LAMDA = 0.01
 
@@ -47,31 +48,21 @@ os.makedirs(SAVE_SPACE, exist_ok=True)
 train_losses = []
 val_losses = []
 
-normalize_transforms = {
-    'train1': NormalizeTransform(sar=SAR,
-                                 sar_mean=[-18.493898391723633, -12.055095672607422],
-                                 sar_std=[1.9206088781356812, 1.7169603109359741]),
-    'train2': NormalizeTransform(sar=SAR,
-                                 sar_mean=[-18.511009216308594, -12.564173698425293],
-                                 sar_std=[1.8536062240600586, 1.5676136016845703]),
-    'train3': NormalizeTransform(sar=SAR,
-                                 sar_mean=[-19.017623901367188, -12.662863731384277],
-                                 sar_std=[2.1723601818084717, 1.8074454069137573]),
-    'test': NormalizeTransform(sar=SAR,
-                               sar_mean=[-19.03321647644043, -12.657920837402344],
-                               sar_std=[2.542234420776367, 2.131223678588867])
-}
+sar_mean, sar_std = calculate_SAR_stat()
 
+normalize_transform = NormalizeTransform(sar=SAR, sar_mean=sar_mean, sar_std=sar_std, extra_feature=EXTRA_FEATURE)
 
 train_dataset = ConcatDataset(
     [SentinelDataset(filepath=f'data/train{i}_train.h5', patch_size=PATCH_SIZE, stride=STRIDE,
-                     transform=normalize_transforms[f'train{i}'], sar=SAR, row_col=RAW_COL)
+                     transform=normalize_transform, sar=SAR, row_col=RAW_COL,
+                     extra_feature=EXTRA_FEATURE)
      for i in range(1, 4)]
 )
 
 val_dataset = ConcatDataset(
     [SentinelDataset(filepath=f'data/train{i}_validation.h5', patch_size=PATCH_SIZE, stride=STRIDE,
-                     transform=normalize_transforms[f'train{i}'], sar=SAR, row_col=RAW_COL)
+                     transform=normalize_transform, sar=SAR, row_col=RAW_COL,
+                     extra_feature=EXTRA_FEATURE)
      for i in range(1, 4)]
 )
 
@@ -79,19 +70,19 @@ train_loader = DataLoader(train_dataset, batch_size=BATCH_SIZE, shuffle=True, nu
 val_loader = DataLoader(val_dataset, batch_size=BATCH_SIZE, shuffle=False, num_workers=NUM_WORKERS)
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-model = baselineUNet(in_channels=6 if SAR else 4, out_channels=1).to(device)
+
+in_channels = 4 + 2 * int(SAR) + 2 * int(EXTRA_FEATURE)
+model = baselineUNet(in_channels=in_channels, out_channels=1).to(device)
 
 criterion = nn.MSELoss()
 
-optimizer = optim.Adam(model.parameters(), lr=LEARNING_RATE,  weight_decay=L2_LAMDA)
+optimizer = optim.Adam(model.parameters(), lr=LEARNING_RATE, weight_decay=L2_LAMDA)
 
 scheduler = optim.lr_scheduler.ReduceLROnPlateau(optimizer, mode='min', factor=0.1, patience=5)
-
 
 best_val_loss = float('inf')
 best_model_path = os.path.join(SAVE_SPACE, f'{MODEL_NAME}_best.pth')
 final_model_path = os.path.join(SAVE_SPACE, f'{MODEL_NAME}.pth')
-
 
 for epoch in range(NUM_EPOCHS):
     model.train()
@@ -133,7 +124,6 @@ for epoch in range(NUM_EPOCHS):
         best_val_loss = val_loss
         torch.save(model, best_model_path)
         print(f"Best model saved at epoch {epoch + 1} with Validation Loss: {val_loss}")
-
 
 torch.save(model, final_model_path)
 # wandb.save(final_model_path)

@@ -53,3 +53,77 @@ class baselineUNet(nn.Module):
         out = self.out_conv(d2)
 
         return out
+
+
+class SpatialAttentionBlock(nn.Module):
+    def __init__(self, channels, reduction=16):
+        super(SpatialAttentionBlock, self).__init__()
+        self.conv1 = nn.Conv2d(channels, channels // reduction, kernel_size=1)
+        self.relu = nn.ReLU(inplace=True)
+        self.conv2 = nn.Conv2d(channels // reduction, 1, kernel_size=1)
+        self.sigmoid = nn.Sigmoid()
+
+    def forward(self, x):
+        y = self.relu(self.conv1(x))
+        y = self.sigmoid(self.conv2(y))
+        return x * y  # Apply spatial attention
+
+
+class ImprovedUNet(nn.Module):
+    def __init__(self, in_channels=4, out_channels=1):
+        super(ImprovedUNet, self).__init__()
+        # Encoder with additional layers and spatial attention
+        self.enc_conv1 = nn.Conv2d(in_channels, 64, kernel_size=3, padding=1)
+        self.enc_bn1 = nn.BatchNorm2d(64)
+
+        self.enc_conv2 = nn.Conv2d(64, 128, kernel_size=3, padding=1)
+        self.enc_bn2 = nn.BatchNorm2d(128)
+        self.sa_block1 = SpatialAttentionBlock(128)  # Replace SEBlock with SpatialAttentionBlock
+
+        self.enc_conv3 = nn.Conv2d(128, 256, kernel_size=3, padding=1)
+        self.enc_bn3 = nn.BatchNorm2d(256)
+        self.sa_block2 = SpatialAttentionBlock(256)  # Replace SEBlock with SpatialAttentionBlock
+
+        # Pooling
+        self.pool = nn.MaxPool2d(kernel_size=2, stride=2)
+
+        # Bottleneck
+        self.bottleneck_conv = nn.Conv2d(256, 512, kernel_size=3, padding=1)
+        self.bottleneck_bn = nn.BatchNorm2d(512)
+
+        # Decoder with additional layers
+        self.upconv1 = nn.ConvTranspose2d(512, 256, kernel_size=2, stride=2)
+        self.dec_conv1 = nn.Conv2d(256 + 256, 256, kernel_size=3, padding=1)
+        self.dec_bn1 = nn.BatchNorm2d(256)
+
+        self.upconv2 = nn.ConvTranspose2d(256, 128, kernel_size=2, stride=2)
+        self.dec_conv2 = nn.Conv2d(128 + 128, 128, kernel_size=3, padding=1)
+        self.dec_bn2 = nn.BatchNorm2d(128)
+
+        # Output layer
+        self.out_conv = nn.Conv2d(128, out_channels, kernel_size=1)
+
+    def forward(self, x):
+        # Encoder with spatial attention blocks
+        e1 = F.relu(self.enc_bn1(self.enc_conv1(x)))
+        e2 = F.relu(self.enc_bn2(self.enc_conv2(self.pool(e1))))
+        e2 = self.sa_block1(e2)
+
+        e3 = F.relu(self.enc_bn3(self.enc_conv3(self.pool(e2))))
+        e3 = self.sa_block2(e3)
+
+        # Bottleneck
+        b = F.relu(self.bottleneck_bn(self.bottleneck_conv(self.pool(e3))))
+
+        # Decoder
+        d1 = self.upconv1(b)
+        d1 = torch.cat((d1, e3), dim=1)
+        d1 = F.relu(self.dec_bn1(self.dec_conv1(d1)))
+
+        d2 = self.upconv2(d1)
+        d2 = torch.cat((d2, e2), dim=1)
+        d2 = F.relu(self.dec_bn2(self.dec_conv2(d2)))
+
+        # Output layer
+        out = self.out_conv(d2)
+        return out

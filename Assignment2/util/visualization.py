@@ -65,7 +65,7 @@ def histogram2d(y_true, y_pred, title='', savepath=None, show=True, fontsize=13)
 
 
 def visualize_1darray(y1, y2=None, y1_title='', y2_title=None, title='', cbar_label='', savepath=None, show=True,
-                      fontsize=13):
+                      fontsize=13, error_map=False):
     y1 = y1.cpu().numpy() if check_array_type(y1) == 'tensor' else y1
     y1 = np.squeeze(y1)
 
@@ -79,19 +79,40 @@ def visualize_1darray(y1, y2=None, y1_title='', y2_title=None, title='', cbar_la
         cbar = plt.colorbar(im, ax=ax, shrink=1)
         cbar.set_label(cbar_label, fontsize=fontsize)
     else:
-        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 5), constrained_layout=True)
+        if not error_map:
+            fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 5), constrained_layout=True)
 
-        # print("y1 min:", np.min(y1), "y1 max:", np.max(y1))
-        # print("y2 min:", np.min(y2), "y2 max:", np.max(y2))
+            # print("y1 min:", np.min(y1), "y1 max:", np.max(y1))
+            # print("y2 min:", np.min(y2), "y2 max:", np.max(y2))
 
-        im1 = ax1.imshow(y1, cmap='plasma', vmin=np.nanmin([y1, y2]), vmax=np.nanmax([y1, y2]))
-        im2 = ax2.imshow(y2, cmap='plasma', vmin=np.nanmin([y1, y2]), vmax=np.nanmax([y1, y2]))
+            im1 = ax1.imshow(y1, cmap='plasma', vmin=np.nanmin([y1, y2]), vmax=np.nanmax([y1, y2]))
+            im2 = ax2.imshow(y2, cmap='plasma', vmin=np.nanmin([y1, y2]), vmax=np.nanmax([y1, y2]))
 
-        cbar = fig.colorbar(im2, ax=[ax1, ax2], orientation='vertical', shrink=1)
-        cbar.set_label(cbar_label, fontsize=fontsize)
+            cbar = fig.colorbar(im2, ax=[ax1, ax2], orientation='vertical', shrink=1)
+            cbar.set_label(cbar_label, fontsize=fontsize)
 
-        ax1.set_xlabel(y1_title, fontsize=fontsize)
-        ax2.set_xlabel(y2_title, fontsize=fontsize)
+            ax1.set_xlabel(y1_title, fontsize=fontsize)
+            ax2.set_xlabel(y2_title, fontsize=fontsize)
+        else:
+            fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(20, 5), constrained_layout=True)
+            error = y1 - y2
+            im1 = ax1.imshow(y1, cmap='plasma', vmin=np.nanmin([y1, y2]), vmax=np.nanmax([y1, y2]))
+            im2 = ax2.imshow(y2, cmap='plasma', vmin=np.nanmin([y1, y2]), vmax=np.nanmax([y1, y2]))
+            im3 = ax3.imshow(error, cmap='seismic', vmin=-np.nanmax(np.abs(error)), vmax=np.nanmax(np.abs(error)))
+
+            cbar1 = fig.colorbar(im1, ax=ax1, orientation='vertical', shrink=1)
+            cbar1.set_label(cbar_label, fontsize=fontsize)
+
+            cbar2 = fig.colorbar(im2, ax=ax2, orientation='vertical', shrink=1)
+            cbar2.set_label(cbar_label, fontsize=fontsize)
+
+            cbar3 = fig.colorbar(im3, ax=ax3, orientation='vertical', shrink=1)
+            cbar3.set_label('Height Difference [m]', fontsize=fontsize)
+
+            ax1.set_xlabel(y1_title, fontsize=fontsize)
+            ax2.set_xlabel(y2_title, fontsize=fontsize)
+            ax3.set_xlabel('Error', fontsize=fontsize)
+
 
     fig.suptitle(title, fontsize=fontsize)
 

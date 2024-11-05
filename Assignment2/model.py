@@ -70,7 +70,7 @@ class SpatialAttentionBlock(nn.Module):
 
 
 class ImprovedUNet(nn.Module):
-    def __init__(self, in_channels=4, out_channels=1):
+    def __init__(self, in_channels=4, out_channels=1, dropout_rate=0.3):
         super(ImprovedUNet, self).__init__()
 
         # Encoder
@@ -78,11 +78,13 @@ class ImprovedUNet(nn.Module):
         self.enc_bn1a = nn.BatchNorm2d(64)
         self.enc_conv1b = nn.Conv2d(64, 64, kernel_size=3, padding=1)
         self.enc_bn1b = nn.BatchNorm2d(64)
+        self.dropout1 = nn.Dropout(dropout_rate)
 
         self.enc_conv2a = nn.Conv2d(64, 128, kernel_size=3, padding=1)
         self.enc_bn2a = nn.BatchNorm2d(128)
         self.enc_conv2b = nn.Conv2d(128, 128, kernel_size=3, padding=1)
         self.enc_bn2b = nn.BatchNorm2d(128)
+        self.dropout2 = nn.Dropout(dropout_rate)
 
         # Pooling
         self.pool = nn.MaxPool2d(kernel_size=2, stride=2)
@@ -92,8 +94,9 @@ class ImprovedUNet(nn.Module):
         self.bottleneck_bn1 = nn.BatchNorm2d(256)
         self.bottleneck_conv2 = nn.Conv2d(256, 256, kernel_size=3, padding=1)
         self.bottleneck_bn2 = nn.BatchNorm2d(256)
+        self.dropout_bottleneck = nn.Dropout(dropout_rate)
 
-        # Decoder
+        # Decoder (no Dropout here)
         self.upconv1 = nn.ConvTranspose2d(256, 128, kernel_size=2, stride=2)
         self.dec_conv1a = nn.Conv2d(128 + 128, 128, kernel_size=3, padding=1)
         self.dec_bn1a = nn.BatchNorm2d(128)
@@ -110,29 +113,32 @@ class ImprovedUNet(nn.Module):
         self.out_conv = nn.Conv2d(64, out_channels, kernel_size=1)
 
     def forward(self, x):
-        # Encoder with Residual Connections
+        # Encoder with Residual Connections and Dropout
         e1 = F.relu(self.enc_bn1a(self.enc_conv1a(x)))
-        e1 = F.relu(self.enc_bn1b(self.enc_conv1b(e1)) + e1)  # Residual connection
+        e1 = F.relu(self.enc_bn1b(self.enc_conv1b(e1)) + e1)
+        e1 = self.dropout1(e1)  # Dropout after residual connection
 
         e2 = self.pool(e1)
         e2 = F.relu(self.enc_bn2a(self.enc_conv2a(e2)))
-        e2 = F.relu(self.enc_bn2b(self.enc_conv2b(e2)) + e2)  # Residual connection
+        e2 = F.relu(self.enc_bn2b(self.enc_conv2b(e2)) + e2)
+        e2 = self.dropout2(e2)
 
-        # Bottleneck with Residual Connections
+        # Bottleneck with Residual Connections and Dropout
         b = self.pool(e2)
         b = F.relu(self.bottleneck_bn1(self.bottleneck_conv1(b)))
-        b = F.relu(self.bottleneck_bn2(self.bottleneck_conv2(b)) + b)  # Residual connection
+        b = F.relu(self.bottleneck_bn2(self.bottleneck_conv2(b)) + b)
+        b = self.dropout_bottleneck(b)
 
-        # Decoder with Residual Connections
+        # Decoder with Residual Connections (no Dropout here)
         d1 = self.upconv1(b)
         d1 = torch.cat((d1, e2), dim=1)
         d1 = F.relu(self.dec_bn1a(self.dec_conv1a(d1)))
-        d1 = F.relu(self.dec_bn1b(self.dec_conv1b(d1)) + d1)  # Residual connection
+        d1 = F.relu(self.dec_bn1b(self.dec_conv1b(d1)) + d1)
 
         d2 = self.upconv2(d1)
         d2 = torch.cat((d2, e1), dim=1)
         d2 = F.relu(self.dec_bn2a(self.dec_conv2a(d2)))
-        d2 = F.relu(self.dec_bn2b(self.dec_conv2b(d2)) + d2)  # Residual connection
+        d2 = F.relu(self.dec_bn2b(self.dec_conv2b(d2)) + d2)
 
         # Output layer
         out = self.out_conv(d2)

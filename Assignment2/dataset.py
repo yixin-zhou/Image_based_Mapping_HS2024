@@ -17,21 +17,15 @@ class NormalizeTransform:
         rgbnir = input_patch[:4, :, :].float()
         rgbnir = self.rgbnir_transform(rgbnir)
         if self.sar:
-            if not self.extra_feature:
-                vv = input_patch[4, :, :].float()
-                vh = input_patch[5, :, :].float()
+            vv = input_patch[4, :, :].float()
+            vh = input_patch[5, :, :].float()
 
-                vv = (vv - self.sar_mean[0]) / self.sar_std[0]
-                vh = (vh - self.sar_mean[1]) / self.sar_std[1]
+            vv = (vv - self.sar_mean[0]) / self.sar_std[0]
+            vh = (vh - self.sar_mean[1]) / self.sar_std[1]
+            if not self.extra_feature:
 
                 input_patch = torch.cat([rgbnir, vv.unsqueeze(0), vh.unsqueeze(0)], dim=0)
             else:
-                vv = input_patch[4, :, :].float()
-                vh = input_patch[5, :, :].float()
-
-                vv = (vv - self.sar_mean[0]) / self.sar_std[0]
-                vh = (vh - self.sar_mean[1]) / self.sar_std[1]
-
                 polarization_ratio = input_patch[7, :, :].float()
                 ndvi = input_patch[6, :, :].float()
 

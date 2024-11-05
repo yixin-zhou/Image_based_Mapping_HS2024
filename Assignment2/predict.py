@@ -10,19 +10,21 @@ from torch.utils.data import DataLoader
 from tqdm import tqdm
 
 MODEL_NAME = "Unet"
-PROJECT_NAME = f"baseline_with_SAR"
+PROJECT_NAME = f"improved_without_SAR"
 SAVE_SPACE = f'result/{MODEL_NAME}/{PROJECT_NAME}'
 WANDB_KEY = '78ca1f862ad9d2da640d58d1d18e1162a9358659'
 SEED = 42
-SAR = True
+SAR = False
 RAW_COL = True
 PATCH_SIZE = 128
-STRIDE = 65
+STRIDE = 128
 BATCH_SIZE = 128
 NUM_WORKERS = 10
 NUM_EPOCHS = 100
 LEARNING_RATE = 1e-3
 L2_LAMDA = 0.01
+EXTRA_FEATURE = True
+
 
 seed(SEED)
 os.makedirs(SAVE_SPACE, exist_ok=True)
@@ -35,14 +37,15 @@ model.eval()
 sar_mean = (-18.764083862304688, -12.485699653625488)
 sar_std = (2.1547586917877197, 1.8342583179473877)
 
-normalize_transform = NormalizeTransform(sar=SAR, sar_mean=sar_mean, sar_std=sar_std)
+normalize_transform = NormalizeTransform(sar=SAR, sar_mean=sar_mean, sar_std=sar_std, extra_feature=EXTRA_FEATURE)
 
 testset = SentinelDataset(filepath='data/test.h5',
                           patch_size=PATCH_SIZE,
                           stride=STRIDE,
                           transform=normalize_transform,
                           sar=SAR,
-                          row_col=RAW_COL)
+                          row_col=RAW_COL,
+                          extra_feature=EXTRA_FEATURE)
 
 testloader = DataLoader(testset, batch_size=BATCH_SIZE, shuffle=False, num_workers=NUM_WORKERS)
 

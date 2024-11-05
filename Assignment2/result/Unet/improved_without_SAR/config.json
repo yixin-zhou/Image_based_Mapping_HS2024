@@ -1,0 +1,12 @@
+{
+    "model": "Unet",
+    "name": "improved_without_SAR",
+    "learning_rate": 0.003,
+    "epochs": 100,
+    "batch_size": 64,
+    "patch_size": 128,
+    "stride": 96,
+    "sar_included": false,
+    "L2_lamda": 0.01,
+    "extra feature": true
+}

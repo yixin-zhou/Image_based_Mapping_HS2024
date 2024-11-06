@@ -10,20 +10,20 @@ from torch.utils.data import DataLoader
 from tqdm import tqdm
 
 MODEL_NAME = "Unet"
-PROJECT_NAME = f"improved_without_SAR"
+PROJECT_NAME = f"baseline_without_SAR"
 SAVE_SPACE = f'result/{MODEL_NAME}/{PROJECT_NAME}'
 WANDB_KEY = '78ca1f862ad9d2da640d58d1d18e1162a9358659'
 SEED = 42
 SAR = False
+EXTRA_FEATURE = False
 RAW_COL = True
 PATCH_SIZE = 128
-STRIDE = 128
+STRIDE = 64
 BATCH_SIZE = 128
 NUM_WORKERS = 10
 NUM_EPOCHS = 100
 LEARNING_RATE = 1e-3
 L2_LAMDA = 0.01
-EXTRA_FEATURE = True
 
 
 seed(SEED)
@@ -71,11 +71,13 @@ results = model_evaluation(y_true=ground_truth,
 
 txt_save = os.path.join(SAVE_SPACE, 'test_results.txt')
 with open(txt_save, 'w') as f:
+    f.write(f"MAE={results['mae']}\n")
     f.write(f"MSE={results['mse']}\n")
     f.write(f"RMSE={results['rmse']}\n")
     f.write(f"R2={results['r2']}\n")
+
 print(f'The test results have been saved to {txt_save}')
-print(f"MSE={results['mse']}, RMSE={results['rmse']}, R2={results['r2']}")
+print(f"MAE={results['mae']}, MSE={results['mse']}, RMSE={results['rmse']}, R2={results['r2']}")
 
 
 # histogram2d(y_true=ground_truth,

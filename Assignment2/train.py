@@ -12,13 +12,13 @@ import wandb
 from util.visualization import visualize_loss_curve
 
 MODEL_NAME = "Unet"
-PROJECT_NAME = f"baseline_with_SAR"
+PROJECT_NAME = f"baseline_without_SAR"
 SAVE_SPACE = f'result/{MODEL_NAME}/{PROJECT_NAME}'
 WANDB_KEY = '78ca1f862ad9d2da640d58d1d18e1162a9358659'
 SEED = 42
-SAR = True
+SAR = False
 RAW_COL = False
-EXTRA_FEATURE = False
+EXTRA_FEATURE = True
 PATCH_SIZE = 128
 STRIDE = 96
 BATCH_SIZE = 128
@@ -49,7 +49,7 @@ os.makedirs(SAVE_SPACE, exist_ok=True)
 
 train_losses = []
 val_losses = []
-# Global VV_mean=-18.764083862304688, VV_std=2.1547586917877197, VH_mean=-12.485699653625488, VH_std=1.8342583179473877
+
 sar_mean = (-18.764083862304688, -12.485699653625488)
 sar_std = (2.1547586917877197, 1.8342583179473877)
 
@@ -63,7 +63,7 @@ train_dataset = ConcatDataset(
 )
 
 val_dataset = ConcatDataset(
-    [SentinelDataset(filepath=f'data/train{i}_validation.h5', patch_size=PATCH_SIZE, stride=PATCH_SIZE,
+    [SentinelDataset(filepath=f'data/train{i}_validation.h5', patch_size=PATCH_SIZE, stride=STRIDE,
                      transform=normalize_transform, sar=SAR, row_col=RAW_COL,
                      extra_feature=EXTRA_FEATURE)
      for i in range(1, 4)]
@@ -84,7 +84,7 @@ optimizer = optim.Adam(model.parameters(), lr=LEARNING_RATE, weight_decay=L2_LAM
 scheduler = optim.lr_scheduler.ReduceLROnPlateau(optimizer, mode='min', factor=0.1, patience=5)
 
 best_val_loss = float('inf')
-best_model_path = os.path.join(SAVE_SPACE, f'{MODEL_NAME}_best.pth')
+best_model_path = os.path.join(SAVE_SPACE, f'{MODEL_NAME}_{PROJECT_NAME}_best.pth')
 final_model_path = os.path.join(SAVE_SPACE, f'{MODEL_NAME}_{PROJECT_NAME}.pth')
 
 for epoch in range(NUM_EPOCHS):

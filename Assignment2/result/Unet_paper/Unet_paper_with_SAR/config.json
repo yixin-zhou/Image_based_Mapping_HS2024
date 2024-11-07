@@ -1,0 +1,12 @@
+{
+    "model": "Unet_paper",
+    "name": "baseline_with_SAR",
+    "learning_rate": 0.001,
+    "epochs": 100,
+    "batch_size": 128,
+    "patch_size": 128,
+    "stride": 96,
+    "sar_included": true,
+    "L2_lamda": 0.01,
+    "extra feature": false
+}

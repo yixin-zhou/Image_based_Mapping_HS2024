@@ -51,10 +51,6 @@ graphqlCopy code├── data/
 1. Install the required dependencies:
 
    ```
-   bash
-   
-   
-   Copy code
    pip install -r requirements.txt
    ```
 

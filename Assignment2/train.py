@@ -5,7 +5,7 @@ import torch.nn as nn
 import torch.optim as optim
 from dataset import SentinelDataset, NormalizeTransform
 from torch.utils.data import DataLoader, ConcatDataset
-from model import baselineUNet, ImprovedUNet
+from model import baselineUNet, ImprovedUNet, BaselineCNN, ImprovedCNN
 from util.tool import seed, calculate_SAR_stat, channel_num
 from tqdm import tqdm
 import wandb

@@ -2,6 +2,94 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
+class DoubleConv(nn.Module):
+    """
+    Convolution 3*3 -> BatchNorm -> ReLU -> Convolution 3*3 -> BatchNorm -> ReLU
+    """
+    def __init__(self, in_channels, mid_channels, out_channels):
+        super(DoubleConv, self).__init__()
+
+        self.double_conv = nn.Sequential(
+            nn.Conv2d(in_channels, mid_channels, kernel_size=3, padding=1),
+            nn.BatchNorm2d(mid_channels),
+            nn.ReLU(inplace=True),
+            nn.Conv2d(mid_channels, out_channels, kernel_size=3, padding=1),
+            nn.BatchNorm2d(out_channels),
+            nn.ReLU(inplace=True)
+        )
+    def forward(self, x):
+        return self.double_conv(x)
+     
+class UpsampleCat(nn.Module):
+    """
+    Upsample by bilinear interpolation -> Concatenate
+    """
+    def __init__(self, in_channels, out_channels):
+        super(UpsampleCat, self).__init__()
+        self.upsample = nn.ConvTranspose2d(in_channels, out_channels, kernel_size=2, stride=2)
+
+    def forward(self, x1, x2):
+        x1 = self.upsample(x1)
+        x = torch.cat([x2, x1], dim=1)
+        return x
+    
+class UNet_paper(nn.Module):
+    def __init__(self, in_channels, out_channels):
+        super(UNet_paper, self).__init__()
+        self.in_channels = in_channels
+        self.out_channels = out_channels
+
+        self.inc = DoubleConv(in_channels, 64, 64)
+        self.down1 = nn.Sequential(
+            nn.MaxPool2d(kernel_size=2),
+            DoubleConv(64, 128, 128)
+        )
+        self.down2 = nn.Sequential(
+            nn.MaxPool2d(kernel_size=2),
+            DoubleConv(128, 256, 256)
+        )
+        self.down3 = nn.Sequential(
+            nn.MaxPool2d(kernel_size=2),
+            DoubleConv(256, 512, 512)
+        )
+
+        self.bottleneck = nn.Sequential(
+            nn.MaxPool2d(kernel_size=2),
+            DoubleConv(512, 512, 512)
+        )
+
+        self.up1 = UpsampleCat(512, 512)
+        self.upConv1 = DoubleConv(1024, 512, 256)
+        self.up2 = UpsampleCat(256, 256)
+        self.upConv2 = DoubleConv(512, 256, 128)
+        self.up3 = UpsampleCat(128, 128)
+        self.upConv3 = DoubleConv(256, 128, 64)
+        self.up4 = UpsampleCat(64, 64)
+        self.outc = nn.Sequential(
+            nn.Conv2d(128, 64, kernel_size=3, padding=1),
+            nn.BatchNorm2d(64),
+            nn.ReLU(inplace=True),
+            nn.Conv2d(64, 1, kernel_size=1)
+        )
+
+    def forward(self, x):
+        x1 = self.inc(x)
+        x2 = self.down1(x1)
+        x3 = self.down2(x2)
+        x4 = self.down3(x3)
+        x5 = self.bottleneck(x4)
+
+        x = self.up1(x5, x4)
+        x = self.upConv1(x)
+        x = self.up2(x, x3)
+        x = self.upConv2(x)
+        x = self.up3(x, x2)
+        x = self.upConv3(x)
+        x = self.up4(x, x1)
+        x = self.outc(x)
+        return x
+
+        
 
 class baselineUNet(nn.Module):
     def __init__(self, in_channels=4, out_channels=1):

@@ -218,3 +218,124 @@ class ImprovedUNet(nn.Module):
         # Output layer
         out = self.out_conv(d2)
         return out
+
+
+
+
+
+#Baseline CNN Model
+class BaselineCNN(nn.Module):
+    def __init__(self, in_channels=6, num_blocks=1, filters=64, out_channels=1):
+        super(BaselineCNN, self).__init__()
+        
+        # Entry Block
+        self.entry_block = nn.Sequential(
+            nn.Conv2d(in_channels, filters, kernel_size=3, padding=1),
+            nn.BatchNorm2d(filters),
+            nn.ReLU(inplace=True)
+        )
+        
+        # Middle Convolution Blocks
+        self.blocks = nn.Sequential(*[
+            nn.Sequential(
+                nn.Conv2d(filters, filters, kernel_size=3, padding=1),
+                nn.BatchNorm2d(filters),
+                nn.ReLU(inplace=True)
+            ) for _ in range(num_blocks)
+        ])
+        
+        # Output Layer
+        self.output_layer = nn.Conv2d(filters, out_channels, kernel_size=1)
+
+    def forward(self, x):
+        x = self.entry_block(x)
+        x = self.blocks(x)
+        x = self.output_layer(x)
+        return x
+
+
+
+
+
+#Improved CNN Model
+class ImprovedCNN(nn.Module):
+    def __init__(self, in_channels=8, num_blocks=4, filters=64, out_channels=1):
+        super(ImprovedCNN, self).__init__()
+        
+        # Entry Block
+        self.entry_block = nn.Sequential(
+            nn.Conv2d(in_channels, filters, kernel_size=3, padding=1),
+            nn.BatchNorm2d(filters),
+            nn.ReLU(inplace=True)
+        )
+        
+        # Middle Convolution Blocks
+        self.blocks = nn.Sequential(*[
+            nn.Sequential(
+                nn.Conv2d(filters, filters, kernel_size=3, padding=1),
+                nn.BatchNorm2d(filters),
+                nn.ReLU(inplace=True)
+            ) for _ in range(num_blocks)
+        ])
+        
+        # Output Layer
+        self.output_layer = nn.Conv2d(filters, out_channels, kernel_size=1)
+
+    def forward(self, x):
+        x = self.entry_block(x)
+        x = self.blocks(x)
+        x = self.output_layer(x)
+        return x
+
+
+
+
+
+
+#Improved CNN model-2 (The results were not good here)
+class ImprovedCNN(nn.Module):
+    def __init__(self, in_channels=8, num_blocks=5, filters=128, out_channels=1, dropout_prob=0.3):
+        super(ImprovedCNN, self).__init__()
+
+        # Entry Block
+        self.entry_block = nn.Sequential(
+            nn.Conv2d(in_channels, filters, kernel_size=3, padding=1),
+            nn.BatchNorm2d(filters),
+            nn.ReLU(inplace=True)
+        )
+
+        # Middle Convolution Blocks with Residual Connections
+        self.blocks = nn.ModuleList([
+            ResidualBlock(filters, dropout_prob=dropout_prob)
+            for _ in range(num_blocks)
+        ])
+
+        # Output Layer
+        self.output_layer = nn.Conv2d(filters, out_channels, kernel_size=1)
+
+    def forward(self, x):
+        x = self.entry_block(x)
+        for i, block in enumerate(self.blocks):
+            x = block(x)  # Apply each residual block
+        x = self.output_layer(x)
+        return x
+
+
+class ResidualBlock(nn.Module):
+    def __init__(self, channels, dropout_prob=0.3):
+        super(ResidualBlock, self).__init__()
+        
+        self.conv_block = nn.Sequential(
+            nn.Conv2d(channels, channels, kernel_size=3, padding=1),
+            nn.BatchNorm2d(channels),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout_prob),
+            nn.Conv2d(channels, channels, kernel_size=3, padding=1),
+            nn.BatchNorm2d(channels),
+        )
+
+    def forward(self, x):
+        residual = x
+        x = self.conv_block(x)
+        x += residual  # Adding the residual connection
+        return nn.ReLU(inplace=True)(x)  # Activation after adding residual

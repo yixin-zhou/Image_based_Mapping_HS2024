@@ -2,7 +2,7 @@
 
 This repository contains code and resources for a deep learning project focused on canopy height regression using Sentinel-1 SAR and Sentinel-2 RGBNIR imagery. The goal is to leverage multi-modal satellite data for accurate prediction of forest canopy heights.
 
-![Unet_baseline_with_SAR_results_compare](https://gitlab.ethz.ch/image-based-mapping-hs2024/group3/-/raw/main/Assignment2/result/Unet/Unet_baseline_with_SAR_results_compare.png)
+![Unet_baseline_with_SAR_results_compare](result/Unet/Unet_baseline_with_SAR_results_compare.png)
 
 
 ## Project Structure

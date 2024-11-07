@@ -1,5 +1,5 @@
 import torch
-from torchmetrics import MeanSquaredError, R2Score
+from torchmetrics import MeanSquaredError, R2Score, MeanAbsoluteError
 from util.tool import check_array_type
 import time
 
@@ -54,11 +54,13 @@ def model_evaluation(y_true, y_pred, valid_area_mask=None, return_type='tensor')
     y_true = y_true.float()
     y_pred = y_pred.float()
 
+    mae_metric = MeanAbsoluteError().cuda()
     mse_metric = MeanSquaredError().cuda()
     r2_metric = R2Score().cuda()
 
     mse = mse_metric(y_pred, y_true)
     rmse = torch.sqrt(mse)
+    mae = mae_metric(y_pred, y_true)
 
     # reshape the y_true and y_pred to 1d, because R2Score can only accept two 1d tensor to compare
     y_true = y_true.reshape(-1)
@@ -70,18 +72,5 @@ def model_evaluation(y_true, y_pred, valid_area_mask=None, return_type='tensor')
         rmse = rmse.item()
         r2 = r2.item()
 
-    return {'mse':mse, 'rmse':rmse, 'r2':r2}
+    return {'mae': mae, 'mse':mse, 'rmse':rmse, 'r2':r2}
 
-
-
-if __name__ == '__main__':
-    y_true = torch.randn((16000, 16000))
-    y_pred = torch.randn((16000, 16000))
-
-    # Test the function's execution time
-    start_time = time.time()
-    eval = model_evaluation(y_true, y_pred)
-    end_time = time.time()
-
-    print(f"Execution time: {end_time - start_time} seconds")
-    print(f"MSE: {eval['mse']}, RMSE: {eval['rmse']}, R^2: {eval['r2']}")

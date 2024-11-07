@@ -160,6 +160,25 @@ def visualize_loss_curve(train_losses, val_losses, title='', savepath=None, show
         plt.show()
 
 
+def plot_histogram(data, bins=30, color='skyblue'):
+    """
+    Plots the distribution histogram of a given NumPy array.
+
+    Parameters:
+    - data (numpy.ndarray): The input array to plot.
+    - bins (int): Number of bins in the histogram (default is 30).
+    - color (str): Color of the histogram bars (default is 'skyblue').
+    """
+    data = data.ravel()
+    data = data[data != 0]
+    plt.figure(figsize=(6, 5))
+    plt.hist(data, bins=bins, color=color, edgecolor='black')
+    plt.xlabel('Value')
+    plt.ylabel('Frequency')
+    plt.grid(axis='y', alpha=0.75)
+    plt.show()
+
+
 if __name__ == '__main__':
     data = np.random.rand(100, 100) * 60
     visualize_1darray(data)

@@ -1,0 +1,40 @@
+month_list:
+  - Jan
+  - Feb
+  - Mar
+  - Apr
+  - May
+  - Jun
+  - Jul
+  - Aug
+  - Sep
+  - Oct
+  - Nov
+  - Dec
+files:
+  - train1
+  - train2
+  - train3
+  - test
+norm_params:
+  S2:
+    R:
+      min: 2
+      max: 3418
+    G:
+      min: 2
+      max: 3488
+    B:
+      min: 2
+      max: 3464
+    NIR:
+      min: 2
+      max: 6136
+  S1:
+    VV:
+      min: -28.137121200561523
+      max: -12.926026344299316
+    VH:
+      min: -19.89177894592285
+      max: -6.231069564819336
+hdf5_chunk_size: 64

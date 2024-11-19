@@ -37,4 +37,21 @@ norm_params:
     VH:
       min: -19.89177894592285
       max: -6.231069564819336
-hdf5_chunk_size: 64
+hdf5_chunk_size: 128
+
+# Below are parameters for model training
+device: 'cuda'
+model_name: 'IBM_Assignment3'
+project_name: 'DeepLabV3'
+wandb_key: '78ca1f862ad9d2da640d58d1d18e1162a9358659'
+SEED: 42
+num_classes_main: 10  # Number of Dynamic World Labels
+num_classes_aux: 2    # Number of Cloud Cover Classification Labels
+patch_size: 128
+batch_size:
+stride: 64
+epoch: 200
+num_workers: 10
+learning_rate: 0.01
+l2_lamda: 0.0001
+loss_weight: 0.4 # 1 means fully attention to land cover classification, 0 means fully attention to cloud cover classification

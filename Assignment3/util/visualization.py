@@ -255,6 +255,24 @@ def visualize_bool_mask(bool_mask, title="", savepath=None, show=True):
         plt.savefig(savepath, dpi=300, bbox_inches='tight')
         print(f"Visualization saved to {savepath}")
 
-    # 显示图像
     if show:
         plt.show()
+
+
+def visualize_loss_curve(train_losses, val_losses, title='', savepath=None, show=True):
+    plt.figure(figsize=(6, 5))
+    plt.plot(train_losses, label='Training Loss')
+    plt.plot(val_losses, label='Validation Loss')
+    plt.xlabel('Epoch')
+    plt.ylabel('Loss')
+    plt.title(title)
+    plt.legend()
+    plt.tight_layout()
+    if savepath is not None:
+        dir = os.path.dirname(savepath)
+        os.makedirs(dir, exist_ok=True)
+        plt.savefig(savepath, dpi=300)
+        print(f'The train/val loss curve has been saved to {savepath}')
+    if show:
+        plt.show()
+

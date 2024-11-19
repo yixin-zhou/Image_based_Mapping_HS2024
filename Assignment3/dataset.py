@@ -1,23 +1,59 @@
 from torch.utils.data import Dataset
+import random
 import torch
+from torchvision.transforms import functional as F
 import h5py
-from torchvision import transforms
-import numpy as np
 
 
-def SentinelDataset(Dataset):
-    def __init__(self, filepath):
+class SentinelDataset(Dataset):
+    def __init__(self, filepath, patch_size, stride, invalid_indices, month, row_col=False, dw_dtype=torch.uint8,
+                 cloud_dtype=torch.uint8):
         self.filepath = filepath
         self.patch_size = patch_size
         self.stride = stride
         with h5py.File(filepath, 'r') as f:
-            self.height, self.width = f['S1'].shape[:2]
+            self.height, self.width = f['Jan'].shape[:2]
         self.num_patches_x = (self.width - self.patch_size) // self.stride + 1
         self.num_patches_y = (self.height - self.patch_size) // stride + 1
-        self.sar_dtype = sar_dtype
-        self.rgbnir_dtype = rgbnir_dtype
-        self.CH_dtype = CH_dtype
-        self.transform = transform
-        self.sar = sar
         self.row_col = row_col
-        self.extra_feature = extra_feature
+        self.month = month
+
+        all_indices = [
+            i for i in range(
+                (self.width - self.patch_size) // self.stride + 1
+                * (self.height - self.patch_size) // self.stride + 1
+            )
+        ]
+
+        self.valid_indices = [i for i in all_indices if i not in invalid_indices]
+
+        self.dw_dtype = dw_dtype
+        self.cloud_dtype = cloud_dtype
+
+    def __len__(self):
+        return len(self.valid_indices)
+
+    def __getitem__(self, idx):
+        actual_idx = self.valid_indices[idx]
+        row = (actual_idx // self.num_patches_x) * self.stride
+        col = (actual_idx % self.num_patches_x) * self.stride
+
+        with h5py.File(self.filepath, 'r') as f:
+            input_patch = f[self.month][row:row + self.patch_size, col:col + self.patch_size, :6]
+            cloud_patch = f[self.month][row:row + self.patch_size, col:col + self.patch_size, 6]
+            dw_patch = f[self.month][row:row + self.patch_size, col:col + self.patch_size, 7]
+
+        cloud_patch = torch.from_numpy(cloud_patch).squeeze().to(self.cloud_dtype)
+        dw_patch = torch.from_numpy(dw_patch).squeeze().to(self.dw_dtype)
+        input_patch = input_patch.permute(2, 0, 1)
+
+        # Introduce random rotation
+        angle = random.choice([0, 90, 180, 270])
+        input_patch = F.rotate(input_patch, angle)
+        cloud_patch = F.rotate(cloud_patch.unsqueeze(0), angle).squeeze(0)
+        dw_patch = F.rotate(dw_patch.unsqueeze(0), angle).squeeze(0)
+
+        if self.row_col:
+            return input_patch, cloud_patch, dw_patch, row, col
+        else:
+            return input_patch, cloud_patch, dw_patch

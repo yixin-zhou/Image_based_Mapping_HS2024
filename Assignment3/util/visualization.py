@@ -176,7 +176,7 @@ def visualize_1darray(y1, y2=None, y1_title='', y2_title=None, title='', cbar_la
 
 
 def visualize_cloud_mask(cloud_mask, title='', labels=None, title_loc='bottom', savepath=None,
-                         show=False, verbose=False):
+                         show=True, verbose=False):
     if labels is None:
         labels = {0: 'Background', 1: 'Clouds'}
 
@@ -227,4 +227,34 @@ def visualize_all(image_paths, save_path):
     print(f"Image saved to {save_path}")
 
 
+def visualize_bool_mask(bool_mask, title="", savepath=None, show=True):
+    if not isinstance(bool_mask, np.ndarray):
+        raise ValueError("Input must be a numpy array.")
+    if bool_mask.dtype != np.bool_:
+        raise ValueError("Input array must be of boolean type.")
 
+    cmap = mcolors.ListedColormap(['black', 'white'])
+    bounds = [-0.5, 0.5, 1.5]
+    norm = mcolors.BoundaryNorm(bounds, cmap.N)
+
+    fig, ax = plt.subplots(figsize=(6, 5))
+    im = ax.imshow(bool_mask, cmap=cmap, norm=norm)
+
+    legend_patches = [
+        mpatches.Patch(color='white', label='Valid Area (True)'),
+        mpatches.Patch(color='black', label='Invalid Area (False)')
+    ]
+    ax.legend(handles=legend_patches, loc='upper right', fontsize=10, frameon=True, title="Legend")
+
+    ax.set_xlabel(title, fontsize=14)
+    plt.tight_layout()
+    if savepath is not None:
+        dir_name = os.path.dirname(savepath)
+        if dir_name:
+            os.makedirs(dir_name, exist_ok=True)
+        plt.savefig(savepath, dpi=300, bbox_inches='tight')
+        print(f"Visualization saved to {savepath}")
+
+    # 显示图像
+    if show:
+        plt.show()

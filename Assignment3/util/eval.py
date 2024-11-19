@@ -1,6 +1,5 @@
 from torchmetrics.classification import MulticlassRecall, MulticlassPrecision, MulticlassF1Score, CohenKappa
 from torchmetrics.functional import precision
-
 from util.dw_type import DynamicWorldLabels
 from util.tools import check_array_type
 import torch

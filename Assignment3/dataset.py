@@ -34,6 +34,7 @@ class SentinelDataset(Dataset):
         with h5py.File(self.filepath, 'r') as f:
             input_patch = f[self.month][row:row + self.patch_size, col:col + self.patch_size, :6]
             cloud_patch = f[self.month][row:row + self.patch_size, col:col + self.patch_size, 6]
+            cloud_patch[cloud_patch == 2] = 1
             dw_patch = f[self.month][row:row + self.patch_size, col:col + self.patch_size, 7]
 
         cloud_patch = torch.from_numpy(cloud_patch).squeeze().long()

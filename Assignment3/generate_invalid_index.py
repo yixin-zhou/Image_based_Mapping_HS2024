@@ -46,22 +46,18 @@ if __name__ == '__main__':
         with h5py.File(filename, 'r') as file:
             for month in tqdm(month_list, desc=f'extracting the invalid indices of {filename}'):
                 invalid_indices = []
-                data = file['Jan'][...]  # Load the entire month's data
+                data = file[month][...]  # Load the entire month's data
                 height, width = data.shape[:2]
                 num_patches_x = (width - patch_size) // stride + 1
                 num_patches_y = (height - patch_size) // stride + 1
 
                 # Iterate over all patches
-                for row in range(num_patches_y):
-                    for col in range(num_patches_x):
-                        patch_idx = row * num_patches_x + col
-                        patch = data[
-                                row * stride:row * stride + patch_size,
-                                col * stride:col * stride + patch_size,
-                                :
-                                ]
-                        if not selection_criteria(patch):
-                            invalid_indices.append(patch_idx)
+                for idx in range(num_patches_x * num_patches_y):
+                    row = (idx // num_patches_x) * stride
+                    col = (idx % num_patches_x) * stride
+                    input_patch = data[row:row+patch_size, col:col+patch_size, :]
+                    if not selection_criteria(input_patch):
+                        invalid_indices.append(idx)
 
                 all_invalid_indices[month] = invalid_indices
 

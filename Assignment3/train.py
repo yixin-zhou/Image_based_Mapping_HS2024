@@ -90,8 +90,8 @@ criterion_main = nn.CrossEntropyLoss()
 criterion_aux = nn.CrossEntropyLoss()
 
 # Dataloader
-train_loader = DataLoader(train_dataset, batch_size=batch_size, shuffle=True)
-val_loader = DataLoader(val_dataset, batch_size=batch_size, shuffle=False)
+train_loader = DataLoader(train_dataset, batch_size=batch_size, num_workers=num_workers, shuffle=True)
+val_loader = DataLoader(val_dataset, batch_size=batch_size,  num_workers=num_workers, shuffle=False)
 
 best_val_loss = float('inf')
 best_model_path = os.path.join(save_space, f'{model_name}_{project_name}_best.pth')

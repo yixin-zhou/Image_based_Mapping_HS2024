@@ -1,34 +1,33 @@
 import torch
 import torch.nn as nn
 import torchvision.models.segmentation as models
+from torchvision.models.segmentation import DeepLabV3_ResNet50_Weights, DeepLabV3_ResNet101_Weights
 
+class SegNetMultiTask(nn.Module):
+    def __init__(self, in_channels=6, num_classes_main=8, num_classes_aux=2):
+        super(SegNetMultiTask, self).__init__()
+        self.encoder = nn.Sequential(
+            nn.Conv2d(in_channels, 64, kernel_size=3, padding=1),
+            nn.ReLU(inplace=True),
+            nn.MaxPool2d(kernel_size=2, stride=2)
+        )
 
-class DeepLabV3MultiTask(nn.Module):
-    def __init__(self, num_classes_main=10, num_classes_aux=2, backbone='resnet50', pretrained=True):
-        super(DeepLabV3MultiTask, self).__init__()
+        self.main_decoder = nn.Sequential(
+            nn.Conv2d(64, num_classes_main, kernel_size=3, padding=1),
+            nn.ReLU(inplace=True),
+            nn.Upsample(scale_factor=2, mode="bilinear", align_corners=False)
+        )
 
-        # Load pretrained DeepLabV3
-        if backbone == 'resnet50':
-            self.deeplab = models.deeplabv3_resnet50(pretrained=pretrained)
-        elif backbone == 'resnet101':
-            self.deeplab = models.deeplabv3_resnet101(pretrained=pretrained)
-        else:
-            raise ValueError("Backbone must be 'resnet50' or 'resnet101'")
-
-        # Replace classifier head for the main task
-        self.deeplab.classifier[4] = nn.Conv2d(256, num_classes_main, kernel_size=1)
-
-        # Add auxiliary head for the auxiliary task
-        self.aux_classifier = nn.Sequential(
-            nn.Conv2d(256, 128, kernel_size=3, padding=1),
+        self.aux_decoder = nn.Sequential(
+            nn.Conv2d(64, 128, kernel_size=3, padding=1),
             nn.ReLU(),
-            nn.Conv2d(128, num_classes_aux, kernel_size=1)
+            nn.Conv2d(128, num_classes_aux, kernel_size=1),
+            nn.Upsample(scale_factor=2, mode="bilinear", align_corners=False)
         )
 
     def forward(self, x):
-        # Forward through DeepLabV3
-        features = self.deeplab.backbone(x)['out']  # Extract features from the backbone
-        main_output = self.deeplab.classifier(features)  # Main task head
-        aux_output = self.aux_classifier(features)  # Auxiliary task head
+        features = self.encoder(x)
+        main_output = self.main_decoder(features)
+        aux_output = self.aux_decoder(features)
 
-        return {'main': main_output, 'aux': aux_output}
+        return {"main": main_output, "aux": aux_output}

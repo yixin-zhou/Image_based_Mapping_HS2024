@@ -11,5 +11,5 @@ class DynamicWorldLabels(Enum):
     BUILT_UP = 6  # 06 = built-up
     BARE = 7  # 07 = bare
     SNOW_AND_ICE = 8  # 08 = snow and ice
-    NODATA = 9 # 09 = no data
-    CLOUD = 10 # 10 = cloud
+    # NODATA = 9 # 09 = no data
+    # CLOUD = 10 # 10 = cloud

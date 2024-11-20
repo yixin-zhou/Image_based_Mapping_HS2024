@@ -1,7 +1,8 @@
 import torch.nn as nn
 import torch.optim as optim
-from util.tools import load_params, seed
-from model import DeepLabV3MultiTask
+from util.tools import load_params, seed, load_invalid_indices
+from util.dw_type import DynamicWorldLabels
+from model import SegNetMultiTask
 import wandb
 import torch
 from tqdm import tqdm
@@ -11,7 +12,6 @@ from dataset import SentinelDataset
 from util.visualization import visualize_loss_curve
 import json
 
-
 # Load configuration
 config = load_params()
 # Extract model training parameters
@@ -20,8 +20,6 @@ model_name = config['model_name']
 project_name = config['project_name']
 wandb_key = config['wandb_key']
 seeds = config['SEED']
-num_classes_main = config['num_classes_main']  # Number of classes for main task
-num_classes_aux = config['num_classes_aux']  # Number of classes for auxiliary task
 patch_size = config['patch_size']  # Patch size for training
 batch_size = config['batch_size']  # Batch size for training
 stride = config['stride']  # Stride for patch extraction
@@ -32,8 +30,9 @@ l2_lambda = config['l2_lamda']  # L2 regularization (weight decay)
 loss_weight = config['loss_weight']
 device = config['device']
 
+num_classes_main = len(DynamicWorldLabels)
 # Initialize Wandb
-wandb.login(key=wandb_key)
+# wandb.login(key=wandb_key)
 
 wandb_config = {
     "model": model_name,
@@ -48,10 +47,10 @@ wandb_config = {
     "seed": seed
 }
 
-wandb.init(project=model_name, name=project_name, config=wandb_config)
+# wandb.init(project=model_name, name=project_name, config=wandb_config)
 
 seed(seeds)  # Set the seed fixed to ensure the reproduction of results
-save_space = os.path.join(model_name, project_name)
+save_space = os.path.join('results', model_name, project_name)
 os.makedirs(save_space, exist_ok=True)  # Create the save directory
 
 # Create two blank list to store the train and validation loss
@@ -59,15 +58,14 @@ train_losses = []
 val_losses = []
 
 # Load the invalid indices from txt files.
-invalid_indices_train = ...  ##TODO
-invalid_indices_val = ...  ##TODO
+invalid_indices = load_invalid_indices()
 
 train_dataset = ConcatDataset(
     [SentinelDataset(filepath=f'data/train{i}_train.h5',
                      patch_size=patch_size,
                      stride=stride,
                      month=month,
-                     invalid_indices=invalid_indices_train)
+                     invalid_indices=invalid_indices[f'train{i}_train'][month])
      for i in range(1, 4)
      for month in month_list]
 )
@@ -77,17 +75,17 @@ val_dataset = ConcatDataset(
                      patch_size=patch_size,
                      stride=stride,
                      month=month,
-                     invalid_indices=invalid_indices_val)
+                     invalid_indices=invalid_indices[f'train{i}_validation'][month])
      for i in range(1, 4)
      for month in month_list]
 )
 
 device = torch.device(device)  # Make sure all the implementations are carried out on GPU
-model = DeepLabV3MultiTask(num_classes_main=num_classes_main,
-                           num_classes_aux=num_classes_aux)
+model = SegNetMultiTask(num_classes_main=num_classes_main,
+                        num_classes_aux=2).to(device)
 
 # Optimizer and loss function
-optimizer = torch.optim.Adam(model.parameters(), lr=1e-4)
+optimizer = torch.optim.Adam(model.parameters(), lr=learning_rate)
 criterion_main = nn.CrossEntropyLoss()
 criterion_aux = nn.CrossEntropyLoss()
 
@@ -95,11 +93,9 @@ criterion_aux = nn.CrossEntropyLoss()
 train_loader = DataLoader(train_dataset, batch_size=batch_size, shuffle=True)
 val_loader = DataLoader(val_dataset, batch_size=batch_size, shuffle=False)
 
-
 best_val_loss = float('inf')
 best_model_path = os.path.join(save_space, f'{model_name}_{project_name}_best.pth')
 final_model_path = os.path.join(save_space, f'{model_name}_{project_name}.pth')
-
 
 # Begin training
 for epoch in range(num_epochs):
@@ -109,11 +105,16 @@ for epoch in range(num_epochs):
     for batch_idx, (input_patch, dw_patch, cloud_patch) in enumerate(
             tqdm(train_loader, desc=f"Training Epoch {epoch + 1}/{num_epochs}")):
         # Move data to device
-        input_patch, dw_patch, cloud_patch = (
-            input_patch.to(device),
+        input_patch, cloud_patch, dw_patch = (
+            input_patch.to(dtype=torch.float32, device=device),
             dw_patch.to(device),
             cloud_patch.to(device)
         )
+        assert torch.all((dw_patch >= 0) & (dw_patch < num_classes_main)), \
+            f"dw_patch contains invalid values: {dw_patch.unique()}"
+
+        assert torch.all((cloud_patch == 0) | (cloud_patch == 1)), \
+            f"cloud_patch contains invalid values: {cloud_patch.unique()}"
 
         # Forward pass
         outputs = model(input_patch)
@@ -133,7 +134,6 @@ for epoch in range(num_epochs):
         running_train_loss += loss.item()
 
     train_loss = running_train_loss / len(train_loader)
-
 
     model.eval()
     running_val_loss = 0.0

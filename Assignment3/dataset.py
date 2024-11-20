@@ -6,8 +6,7 @@ import h5py
 
 
 class SentinelDataset(Dataset):
-    def __init__(self, filepath, patch_size, stride, invalid_indices, month, row_col=False, dw_dtype=torch.uint8,
-                 cloud_dtype=torch.uint8):
+    def __init__(self, filepath, patch_size, stride, invalid_indices, month, row_col=False):
         self.filepath = filepath
         self.patch_size = patch_size
         self.stride = stride
@@ -17,18 +16,12 @@ class SentinelDataset(Dataset):
         self.num_patches_y = (self.height - self.patch_size) // stride + 1
         self.row_col = row_col
         self.month = month
-
-        all_indices = [
-            i for i in range(
-                (self.width - self.patch_size) // self.stride + 1
-                * (self.height - self.patch_size) // self.stride + 1
-            )
+        self.all_indices = [
+            row * self.num_patches_x + col
+            for row in range(self.num_patches_y)
+            for col in range(self.num_patches_x)
         ]
-
-        self.valid_indices = [i for i in all_indices if i not in invalid_indices]
-
-        self.dw_dtype = dw_dtype
-        self.cloud_dtype = cloud_dtype
+        self.valid_indices = [i for i in self.all_indices if i not in invalid_indices]
 
     def __len__(self):
         return len(self.valid_indices)
@@ -43,9 +36,9 @@ class SentinelDataset(Dataset):
             cloud_patch = f[self.month][row:row + self.patch_size, col:col + self.patch_size, 6]
             dw_patch = f[self.month][row:row + self.patch_size, col:col + self.patch_size, 7]
 
-        cloud_patch = torch.from_numpy(cloud_patch).squeeze().to(self.cloud_dtype)
-        dw_patch = torch.from_numpy(dw_patch).squeeze().to(self.dw_dtype)
-        input_patch = input_patch.permute(2, 0, 1)
+        cloud_patch = torch.from_numpy(cloud_patch).squeeze().long()
+        dw_patch = torch.from_numpy(dw_patch).squeeze().long()
+        input_patch = torch.from_numpy(input_patch).permute(2, 0, 1)
 
         # Introduce random rotation
         angle = random.choice([0, 90, 180, 270])

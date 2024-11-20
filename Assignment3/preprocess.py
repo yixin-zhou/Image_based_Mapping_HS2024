@@ -224,6 +224,8 @@ def split_merge_hdf5(config):
     print("test been merged into data/test_merged.h5")
 
 
+
+
 if __name__ == '__main__':
     config = load_params()
     # normalize_Sentinel(config)

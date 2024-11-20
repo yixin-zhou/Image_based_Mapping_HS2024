@@ -42,15 +42,13 @@ hdf5_chunk_size: 128
 # Below are parameters for model training
 device: 'cuda'
 model_name: 'IBM_Assignment3'
-project_name: 'DeepLabV3'
+project_name: 'SegNet'
 wandb_key: '78ca1f862ad9d2da640d58d1d18e1162a9358659'
 SEED: 42
-num_classes_main: 10  # Number of Dynamic World Labels
-num_classes_aux: 2    # Number of Cloud Cover Classification Labels
 patch_size: 128
-batch_size:
+batch_size: 32
 stride: 64
-epoch: 200
+epoch: 100
 num_workers: 10
 learning_rate: 0.01
 l2_lamda: 0.0001

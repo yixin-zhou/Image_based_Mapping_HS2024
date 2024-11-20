@@ -48,8 +48,8 @@ SEED: 42
 patch_size: 128
 batch_size: 256
 stride: 64
-epoch: 100
-num_workers: 10
+epoch: 50
+num_workers: 12
 learning_rate: 0.01
 l2_lamda: 0.0001
 loss_weight: 0.4 # 1 means fully attention to land cover classification, 0 means fully attention to cloud cover classification

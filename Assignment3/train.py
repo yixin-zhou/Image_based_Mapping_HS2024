@@ -32,7 +32,7 @@ device = config['device']
 
 num_classes_main = len(DynamicWorldLabels)
 # Initialize Wandb
-# wandb.login(key=wandb_key)
+wandb.login(key=wandb_key)
 
 wandb_config = {
     "model": model_name,
@@ -47,7 +47,7 @@ wandb_config = {
     "seed": seed
 }
 
-# wandb.init(project=model_name, name=project_name, config=wandb_config)
+wandb.init(project=model_name, name=project_name, config=wandb_config)
 
 seed(seeds)  # Set the seed fixed to ensure the reproduction of results
 save_space = os.path.join('results', model_name, project_name)
@@ -102,19 +102,20 @@ for epoch in range(num_epochs):
     model.train()
     running_train_loss = 0.0
 
-    for batch_idx, (input_patch, dw_patch, cloud_patch) in enumerate(
+    for batch_idx, (input_patch, cloud_patch, dw_patch) in enumerate(
             tqdm(train_loader, desc=f"Training Epoch {epoch + 1}/{num_epochs}")):
         # Move data to device
         input_patch, cloud_patch, dw_patch = (
             input_patch.to(dtype=torch.float32, device=device),
-            dw_patch.to(device),
-            cloud_patch.to(device)
+            cloud_patch.to(device),
+            dw_patch.to(device)
         )
-        assert torch.all((dw_patch >= 0) & (dw_patch < num_classes_main)), \
-            f"dw_patch contains invalid values: {dw_patch.unique()}"
 
-        assert torch.all((cloud_patch == 0) | (cloud_patch == 1)), \
-            f"cloud_patch contains invalid values: {cloud_patch.unique()}"
+        # assert torch.all((dw_patch >= 0) & (dw_patch < num_classes_main)), \
+        #     f"dw_patch contains invalid values: {dw_patch.unique()}"
+        #
+        # assert torch.all((cloud_patch == 0) | (cloud_patch == 1)), \
+        #     f"cloud_patch contains invalid values: {cloud_patch.unique()}"
 
         # Forward pass
         outputs = model(input_patch)
@@ -138,13 +139,19 @@ for epoch in range(num_epochs):
     model.eval()
     running_val_loss = 0.0
     with torch.no_grad():
-        for input_patch, dw_patch, cloud_patch in val_loader:
-            # Move data to device
+        for batch_idx, (input_patch, cloud_patch, dw_patch) in enumerate(
+                tqdm(val_loader, desc=f"Evaluating Epoch {epoch + 1}/{num_epochs}")):
             input_patch, dw_patch, cloud_patch = (
-                input_patch.to(device),
+                input_patch.to(dtype=torch.float32, device=device),
                 dw_patch.to(device),
                 cloud_patch.to(device)
             )
+
+            assert torch.all((dw_patch >= 0) & (dw_patch < num_classes_main)), \
+                f"dw_patch contains invalid values: {dw_patch.unique()}"
+
+            assert torch.all((cloud_patch == 0) | (cloud_patch == 1)), \
+                f"cloud_patch contains invalid values: {cloud_patch.unique()}"
 
             # Forward pass
             outputs = model(input_patch)

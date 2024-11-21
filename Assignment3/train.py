@@ -2,12 +2,13 @@ import torch.nn as nn
 import torch.optim as optim
 from util.tools import load_params, seed, load_invalid_indices
 from util.dw_type import DynamicWorldLabels
-from model import SegNetMultiTask
+from model import SegNetMultiTask, DeepLabV3MultiTask
 import wandb
 import torch
 from tqdm import tqdm
 import os
 from torch.utils.data import DataLoader, ConcatDataset
+from torch.optim.lr_scheduler import ReduceLROnPlateau
 from dataset import SentinelDataset
 from util.visualization import visualize_loss_curve
 import json
@@ -31,6 +32,7 @@ loss_weight = config['loss_weight']
 device = config['device']
 
 num_classes_main = len(DynamicWorldLabels)
+
 # Initialize Wandb
 wandb.login(key=wandb_key)
 
@@ -85,7 +87,8 @@ model = SegNetMultiTask(num_classes_main=num_classes_main,
                         num_classes_aux=2).to(device)
 
 # Optimizer and loss function
-optimizer = torch.optim.Adam(model.parameters(), lr=learning_rate)
+optimizer = torch.optim.Adam(model.parameters(), lr=learning_rate, weight_decay=l2_lambda)
+scheduler = ReduceLROnPlateau(optimizer, mode='min', patience=3, factor=0.1, verbose=True)
 criterion_main = nn.CrossEntropyLoss()
 criterion_aux = nn.CrossEntropyLoss()
 
@@ -168,6 +171,7 @@ for epoch in range(num_epochs):
 
     # Calculate average validation loss
     val_loss = running_val_loss / len(val_loader)
+    scheduler.step(val_loss)
 
     # Log losses to wandb
     wandb.log({"Training Loss": train_loss, "Validation Loss": val_loss, "Epoch": epoch + 1})

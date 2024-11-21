@@ -50,6 +50,6 @@ batch_size: 256
 stride: 64
 epoch: 50
 num_workers: 12
-learning_rate: 0.01
-l2_lamda: 0.0001
-loss_weight: 0.4 # 1 means fully attention to land cover classification, 0 means fully attention to cloud cover classification
+learning_rate: 0.001
+l2_lamda: 0.001
+loss_weight: 0.4 # range from [0,1]. Closer to 1, the more important the aux_mission is.

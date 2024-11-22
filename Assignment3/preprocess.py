@@ -202,7 +202,7 @@ def split_merge_hdf5(config):
     # Merge the test data
     valid_area = handles['test']['valid_mask']['valid_mask']
     with h5py.File(f'data/test_merged.h5', 'w') as test_merged:
-        for month in month_list:
+        for month in tqdm(month_list):
             rgbnir = handles['test']['rgbnir'][month]
             sar = handles['test']['sar'][month]
             cloud = handles['test']['cloud'][month]

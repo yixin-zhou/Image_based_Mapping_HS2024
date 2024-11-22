@@ -12,9 +12,6 @@ month_list:
   - Nov
   - Dec
 files:
-  - train1
-  - train2
-  - train3
   - test
 norm_params:
   S2:
@@ -53,3 +50,4 @@ num_workers: 12
 learning_rate: 0.001
 l2_lamda: 0.001
 loss_weight: 0.4 # range from [0,1]. Closer to 1, the more important the aux_mission is.
+aggregation: "majority"

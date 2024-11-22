@@ -1,0 +1,66 @@
+{
+    "month_list": [
+        "Jan",
+        "Feb",
+        "Mar",
+        "Apr",
+        "May",
+        "Jun",
+        "Jul",
+        "Aug",
+        "Sep",
+        "Oct",
+        "Nov",
+        "Dec"
+    ],
+    "files": [
+        "train1",
+        "train2",
+        "train3",
+        "test"
+    ],
+    "norm_params": {
+        "S2": {
+            "R": {
+                "min": 2,
+                "max": 3418
+            },
+            "G": {
+                "min": 2,
+                "max": 3488
+            },
+            "B": {
+                "min": 2,
+                "max": 3464
+            },
+            "NIR": {
+                "min": 2,
+                "max": 6136
+            }
+        },
+        "S1": {
+            "VV": {
+                "min": -28.137121200561523,
+                "max": -12.926026344299316
+            },
+            "VH": {
+                "min": -19.89177894592285,
+                "max": -6.231069564819336
+            }
+        }
+    },
+    "hdf5_chunk_size": 128,
+    "device": "cuda",
+    "model_name": "IBM_Assignment3",
+    "project_name": "SegNet",
+    "wandb_key": "78ca1f862ad9d2da640d58d1d18e1162a9358659",
+    "SEED": 42,
+    "patch_size": 128,
+    "batch_size": 256,
+    "stride": 64,
+    "epoch": 50,
+    "num_workers": 12,
+    "learning_rate": 0.01,
+    "l2_lamda": 0.0001,
+    "loss_weight": 0.4
+}

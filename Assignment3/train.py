@@ -2,7 +2,7 @@ import torch.nn as nn
 import torch.optim as optim
 from util.tools import load_params, seed, load_invalid_indices
 from util.dw_type import DynamicWorldLabels
-from model import SegNetMultiTask, DeepLabV3MultiTask
+from model import SegNetMultiTask, DeepSegNetMultiTask
 import wandb
 import torch
 from tqdm import tqdm
@@ -83,18 +83,20 @@ val_dataset = ConcatDataset(
 )
 
 device = torch.device(device)  # Make sure all the implementations are carried out on GPU
-model = SegNetMultiTask(num_classes_main=num_classes_main,
-                        num_classes_aux=2).to(device)
+# model = SegNetMultiTask(num_classes_main=num_classes_main,
+#                         num_classes_aux=2).to(device)
+model = DeepSegNetMultiTask(num_classes_main=num_classes_main,
+                            num_classes_aux=2).to(device)
 
 # Optimizer and loss function
 optimizer = torch.optim.Adam(model.parameters(), lr=learning_rate, weight_decay=l2_lambda)
-scheduler = ReduceLROnPlateau(optimizer, mode='min', patience=3, factor=0.1, verbose=True)
+scheduler = ReduceLROnPlateau(optimizer, mode='min', patience=3, factor=0.1)
 criterion_main = nn.CrossEntropyLoss()
 criterion_aux = nn.CrossEntropyLoss()
 
 # Dataloader
 train_loader = DataLoader(train_dataset, batch_size=batch_size, num_workers=num_workers, shuffle=True)
-val_loader = DataLoader(val_dataset, batch_size=batch_size,  num_workers=num_workers, shuffle=False)
+val_loader = DataLoader(val_dataset, batch_size=batch_size, num_workers=num_workers, shuffle=False)
 
 best_val_loss = float('inf')
 best_model_path = os.path.join(save_space, f'{model_name}_{project_name}_best.pth')

@@ -39,7 +39,7 @@ hdf5_chunk_size: 128
 # Below are parameters for model training
 device: 'cuda'
 model_name: 'IBM_Assignment3'
-project_name: 'SegNet'
+project_name: 'DeepSegNet'
 wandb_key: '78ca1f862ad9d2da640d58d1d18e1162a9358659'
 SEED: 42
 patch_size: 128

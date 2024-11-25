@@ -9,7 +9,7 @@ from util.visualization import visualize_1darray, visualize_loss_curve, visualiz
 from dataset import SentinelDataset
 from torch.utils.data import DataLoader
 from tqdm import tqdm
-from model import SegNetMultiTask
+from model import SegNetMultiTask, DeepSegNetMultiTask, UNetBasic
 
 # Load configuration
 config = load_params()
@@ -36,7 +36,7 @@ os.makedirs(save_path, exist_ok=True)
 pth_path = os.path.join(save_path, f'{model_name}_{project_name}'+'_best.pth')
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 num_classes_main = len(DynamicWorldLabels)
-model = SegNetMultiTask(in_channels=6, num_classes_main=num_classes_main, num_classes_aux=2)
+model = UNetBasic(in_channels=6, num_classes_main=num_classes_main, num_classes_aux=2)
 model.load_state_dict(torch.load(pth_path))
 model = model.to(device)
 model.eval()
@@ -101,4 +101,3 @@ with h5py.File(os.path.join(save_path, f"{project_name}_predicted_DW.h5"), 'w') 
                           title_loc='bottom',
                           savepath=os.path.join(plot_savepath, f"predicted_DW_{month}.png"),
                           show=False)
-

@@ -39,11 +39,11 @@ hdf5_chunk_size: 128
 # Below are parameters for model training
 device: 'cuda'
 model_name: 'IBM_Assignment3'
-project_name: 'DeepSegNet'
+project_name: 'SegNet'
 wandb_key: '78ca1f862ad9d2da640d58d1d18e1162a9358659'
 SEED: 42
 patch_size: 128
-batch_size: 256
+batch_size: 128
 stride: 64
 epoch: 50
 num_workers: 12
@@ -51,3 +51,4 @@ learning_rate: 0.001
 l2_lamda: 0.001
 loss_weight: 0.4 # range from [0,1]. Closer to 1, the more important the aux_mission is.
 aggregation: "majority"
+eval_area: "all"

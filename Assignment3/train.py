@@ -2,7 +2,7 @@ import torch.nn as nn
 import torch.optim as optim
 from util.tools import load_params, seed, load_invalid_indices
 from util.dw_type import DynamicWorldLabels
-from model import SegNetMultiTask, DeepSegNetMultiTask
+from model import SegNetMultiTask, DeepSegNetMultiTask, UNetBasic
 import wandb
 import torch
 from tqdm import tqdm
@@ -85,8 +85,18 @@ val_dataset = ConcatDataset(
 device = torch.device(device)  # Make sure all the implementations are carried out on GPU
 # model = SegNetMultiTask(num_classes_main=num_classes_main,
 #                         num_classes_aux=2).to(device)
-model = DeepSegNetMultiTask(num_classes_main=num_classes_main,
+
+if project_name == 'DeepSegNet':
+    model = DeepSegNetMultiTask(num_classes_main=num_classes_main,
+                                num_classes_aux=2).to(device)
+elif project_name == 'SegNet':
+    model = SegNetMultiTask(num_classes_main=num_classes_main,
                             num_classes_aux=2).to(device)
+elif project_name == 'Unet':
+    model = UNetBasic(num_classes_main=num_classes_main,
+                      num_classes_aux=2).to(device)
+else:
+    raise ValueError("Model should be 'DeepSegNet', 'SegNet' or 'Unet'.")
 
 # Optimizer and loss function
 optimizer = torch.optim.Adam(model.parameters(), lr=learning_rate, weight_decay=l2_lambda)

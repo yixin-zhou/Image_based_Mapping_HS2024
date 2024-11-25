@@ -15,13 +15,13 @@ results_path = os.path.join('results', model_name, project_name, f'{project_name
 all_y_pred = []
 all_y_true = []
 
-with h5py.File(results_path, 'r') as predicted_dw, h5py.File('data/test_valid_mask.h5', 'r') as valid_mask, h5py.File('data/test_CLOUD.h5') as cloud_mask, h5py.File('data/test_DW.h5') as true_dw:
+with h5py.File(results_path, 'r') as predicted_dw, h5py.File('data/test_valid_mask.h5', 'r') as valid, h5py.File('data/test_CLOUD.h5') as cloud_mask, h5py.File('data/test_DW.h5') as true_dw:
     for month in tqdm(month_list, desc='extracting the labels monthly'):
 
         # Load ground truth DW and predicted DW
         y_pred = predicted_dw[month][...]
         y_true = true_dw[month][...]
-        valid_mask = valid_mask[month][...]
+        valid_mask = valid['valid_mask'][...]
 
         # Select the valid evaluation area
         if eval_area == 'cloud':

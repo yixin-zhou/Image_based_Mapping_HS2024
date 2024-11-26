@@ -32,7 +32,8 @@ with h5py.File(results_path, 'r') as predicted_dw, h5py.File('data/test_valid_ma
             valid_area = valid_mask.copy()
         else:
             raise ValueError(f'The eval_area should either be cloud, background or all')
-        valid_area = valid_area & valid_mask
+        non_nodata_mask = (y_pred != 9)
+        valid_area = valid_area & valid_mask & non_nodata_mask
 
         # Calcuate the ground truth DW and predicted DW within valid area
         valid_y_pred = y_pred[valid_area].flatten()

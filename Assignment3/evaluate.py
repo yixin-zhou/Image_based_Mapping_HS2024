@@ -4,6 +4,10 @@ import h5py
 import os
 import numpy as np
 from tqdm import tqdm
+from torchmetrics.classification import MulticlassRecall, MulticlassPrecision, MulticlassF1Score, CohenKappa, MultilabelConfusionMatrix
+from torchmetrics.functional import precision
+from torchmetrics.functional import precision_recall_fscore_support
+
 
 config = load_params()
 month_list = config['month_list']
@@ -36,17 +40,15 @@ with h5py.File(results_path, 'r') as predicted_dw, h5py.File('data/test_valid_ma
         valid_area = valid_area & valid_mask & non_nodata_mask
 
         # Calcuate the ground truth DW and predicted DW within valid area
-        valid_y_pred = y_pred[valid_area].flatten()
-        valid_y_true = y_true[valid_area].flatten()
+        valid_y_pred = torch.from_numpy(y_pred[valid_area])
+        valid_y_true = torch.from_numpy(y_true[valid_area]).to(device)
 
-        all_y_pred.append(valid_y_pred)
-        all_y_true.append(valid_y_true)
+        conf_matrix_metric = ConfusionMatrix(task="multiclass", num_classes=num_classes)
 
-all_y_pred = np.concatenate(all_y_pred)
-all_y_true = np.concatenate(all_y_true)
 
-metrics_savepath = os.path.join('results', model_name, project_name, f'metrics')
-os.makedirs(metrics_savepath, exist_ok=True)
+        # all_y_pred.append(valid_y_pred)
+        # all_y_true.append(valid_y_true)
 
-model_eval(y_true=all_y_true, y_pred=all_y_pred, filepath=os.path.join(metrics_savepath, f'{eval_area}_metrics.txt'))
+
+
 

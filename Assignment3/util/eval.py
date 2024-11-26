@@ -1,4 +1,4 @@
-from torchmetrics.classification import MulticlassRecall, MulticlassPrecision, MulticlassF1Score, CohenKappa
+from torchmetrics.classification import MulticlassRecall, MulticlassPrecision, MulticlassF1Score, CohenKappa, MultilabelConfusionMatrix
 from torchmetrics.functional import precision
 from util.dw_type import DynamicWorldLabels
 from util.tools import check_array_type, load_params
@@ -99,6 +99,9 @@ def model_eval(y_true_path, y_pred_path, filepath, valid_area_mask=None, labels=
         # Kappa
         kappa = CohenKappa(num_classes=num_classes, task="multiclass").to(device)
         results["kappa"][month] = kappa(y_true, y_pred)
+
+        # Confusion Matrix
+
 
     results2txt(results, filepath)
     print(f'The evalution metrics have been saved to {filepath}')

@@ -1,5 +1,6 @@
 from util.eval import model_eval
 from util.tools import load_params
+from util.dw_type import DynamicWorldLabels
 import h5py
 import os
 import numpy as np
@@ -14,6 +15,7 @@ month_list = config['month_list']
 eval_area = config['eval_area']
 model_name = config['model_name']
 project_name = config['project_name']
+num_classes = len(DynamicWorldLabels)
 results_path = os.path.join('results', model_name, project_name, f'{project_name}_predicted_DW.h5')
 
 all_y_pred = []
@@ -48,7 +50,4 @@ with h5py.File(results_path, 'r') as predicted_dw, h5py.File('data/test_valid_ma
 
         # all_y_pred.append(valid_y_pred)
         # all_y_true.append(valid_y_true)
-
-
-
 

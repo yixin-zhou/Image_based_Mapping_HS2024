@@ -101,6 +101,57 @@ class DeepSegNetMultiTask(nn.Module):
         return {"main": main_output, "aux": aux_output}
 
 
+class DeepSegNet(nn.Module):
+    def __init__(self, in_channels=6, num_classes_main=8):
+        super(DeepSegNet, self).__init__()
+
+        # Encoder layers
+        self.encoder1 = self._encoder_block(in_channels, 64)
+        self.encoder2 = self._encoder_block(64, 128)
+        self.encoder3 = self._encoder_block(128, 256)
+        self.encoder4 = self._encoder_block(256, 512)
+
+        # Decoder layers for main task
+        self.main_decoder4 = self._decoder_block(512, 256)
+        self.main_decoder3 = self._decoder_block(256, 128)
+        self.main_decoder2 = self._decoder_block(128, 64)
+        self.main_decoder1 = nn.Sequential(
+            nn.Conv2d(64, num_classes_main, kernel_size=3, padding=1),
+            nn.Upsample(scale_factor=2, mode="bilinear", align_corners=False)
+        )
+
+    def _encoder_block(self, in_channels, out_channels):
+        """Helper function to create an encoder block."""
+        return nn.Sequential(
+            nn.Conv2d(in_channels, out_channels, kernel_size=3, padding=1),
+            nn.ReLU(inplace=True),
+            nn.MaxPool2d(kernel_size=2, stride=2)
+        )
+
+    def _decoder_block(self, in_channels, out_channels):
+        """Helper function to create a decoder block."""
+        return nn.Sequential(
+            nn.Conv2d(in_channels, out_channels, kernel_size=3, padding=1),
+            nn.ReLU(inplace=True),
+            nn.Upsample(scale_factor=2, mode="bilinear", align_corners=False)
+        )
+
+    def forward(self, x):
+        # Encoder
+        enc1 = self.encoder1(x)
+        enc2 = self.encoder2(enc1)
+        enc3 = self.encoder3(enc2)
+        enc4 = self.encoder4(enc3)
+
+        # Main decoder with skip connections
+        main_dec4 = self.main_decoder4(enc4)
+        main_dec3 = self.main_decoder3(main_dec4 + enc3)
+        main_dec2 = self.main_decoder2(main_dec3 + enc2)
+        main_output = self.main_decoder1(main_dec2 + enc1)
+
+        return {"main": main_output}
+
+
 class UNetBasic(nn.Module):
     def __init__(self, in_channels=6, num_classes_main=8, num_classes_aux=2):
         super(UNetBasic, self).__init__()

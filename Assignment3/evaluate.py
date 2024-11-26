@@ -56,6 +56,7 @@ with h5py.File(results_path, 'r') as predicted_dw, h5py.File('data/test_valid_ma
 
 summed_conf_matrix = torch.stack(confusion_matrices).sum(dim=0)
 
+logging.basicConfig(filename="metrics_log.txt", level=logging.INFO, format="%(message)s")
 
 precision, recall, f1_score, _ = precision_recall_fscore_support(
     summed_conf_matrix,
@@ -63,6 +64,9 @@ precision, recall, f1_score, _ = precision_recall_fscore_support(
     num_classes=num_classes,
     average='macro'
 )
+logging.info(f"macro: precision={precision:.4f}, recall={recall:.4f}, f1-score={f1_score:.4f}")
+logged.info("")
+
 
 precision, recall, f1_score, _ = precision_recall_fscore_support(
     summed_conf_matrix,
@@ -70,6 +74,8 @@ precision, recall, f1_score, _ = precision_recall_fscore_support(
     num_classes=num_classes,
     average='weighted'
 )
+logging.info(f"weighted: precision={precision:.4f}, recall={recall:.4f}, f1-score={f1_score:.4f}")
+logged.info("")
 
 precision_per_class, recall_per_class, f1_score_per_class, _ = precision_recall_fscore_support(
     summed_conf_matrix,
@@ -78,13 +84,12 @@ precision_per_class, recall_per_class, f1_score_per_class, _ = precision_recall_
     average=None  # Use None to calculate metrics for each class individually
 )
 
-logging.basicConfig(filename="metrics_log.txt", level=logging.INFO, format="%(message)s")
 
 for i in range(num_classes):
-    logging.info(f"Class {i}:")
+    logging.info(f"Class {i}: {DynamicWorldLabels(i).name}")
     logging.info(f"  Precision: {precision_per_class[i]:.4f}")
     logging.info(f"  Recall: {recall_per_class[i]:.4f}")
     logging.info(f"  F1-Score: {f1_score_per_class[i]:.4f}")
-    logging.info("")  # Add a blank line between classes
+    logging.info("")
 
-print("Metrics have been logged to metrics_log.txt")
+print(f"Metrics for {eval_area} have been logged to metrics_log.txt,")

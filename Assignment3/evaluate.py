@@ -8,6 +8,7 @@ from tqdm import tqdm
 from torchmetrics.classification import MultilabelConfusionMatrix
 from torchmetrics.functional import precision
 from torchmetrics.functional import precision_recall_fscore_support
+import logging
 
 
 config = load_params()
@@ -52,5 +53,38 @@ with h5py.File(results_path, 'r') as predicted_dw, h5py.File('data/test_valid_ma
         conf_matrix = conf_matrix_metric(predictions, ground_truth)
         confusion_matrices.append(conf_matrix)
 
-        
 
+summed_conf_matrix = torch.stack(confusion_matrices).sum(dim=0)
+
+
+precision, recall, f1_score, _ = precision_recall_fscore_support(
+    summed_conf_matrix,
+    task="multiclass",
+    num_classes=num_classes,
+    average='macro'
+)
+
+precision, recall, f1_score, _ = precision_recall_fscore_support(
+    summed_conf_matrix,
+    task="multiclass",
+    num_classes=num_classes,
+    average='weighted'
+)
+
+precision_per_class, recall_per_class, f1_score_per_class, _ = precision_recall_fscore_support(
+    summed_conf_matrix,
+    task="multiclass",
+    num_classes=num_classes,
+    average=None  # Use None to calculate metrics for each class individually
+)
+
+logging.basicConfig(filename="metrics_log.txt", level=logging.INFO, format="%(message)s")
+
+for i in range(num_classes):
+    logging.info(f"Class {i}:")
+    logging.info(f"  Precision: {precision_per_class[i]:.4f}")
+    logging.info(f"  Recall: {recall_per_class[i]:.4f}")
+    logging.info(f"  F1-Score: {f1_score_per_class[i]:.4f}")
+    logging.info("")  # Add a blank line between classes
+
+print("Metrics have been logged to metrics_log.txt")

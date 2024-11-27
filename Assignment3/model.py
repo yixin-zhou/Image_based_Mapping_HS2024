@@ -120,6 +120,15 @@ class DeepSegNet(nn.Module):
             nn.Upsample(scale_factor=2, mode="bilinear", align_corners=False)
         )
 
+        # Decoder layers for auxiliary task
+        self.aux_decoder4 = self._decoder_block(512, 256)
+        self.aux_decoder3 = self._decoder_block(256, 128)
+        self.aux_decoder2 = self._decoder_block(128, 64)
+        self.aux_decoder1 = nn.Sequential(
+            nn.Conv2d(64, num_classes_aux, kernel_size=3, padding=1),
+            nn.Upsample(scale_factor=2, mode="bilinear", align_corners=False)
+        )
+
     def _encoder_block(self, in_channels, out_channels):
         """Helper function to create an encoder block."""
         return nn.Sequential(

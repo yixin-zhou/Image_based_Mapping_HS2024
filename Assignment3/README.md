@@ -10,39 +10,63 @@ This project focuses on multi-task semantic segmentation applied to remote sensi
 
 ```
 Assignment3
-├── dataexplore/         # Exploratory analysis scripts and notebooks
-├── results/             # Training results including models, metrics, and plots
-│   ├── DeepSegNet/      # Results for the DeepSegNetMultiTask model
-│   │   ├── metrics/     # Metrics analysis
-│   │   ├── plots/       # Loss curves and other visualizations
-│   │   ├── DeepSegNet_predicted_DW.h5     # Predicted DynamicWorld labels
-│   │   ├── DeepSegNet_predicted_CLOUD.h5  # Predicted cloud masks
-│   │   ├── loss_curve.png                 # Training loss curve
-│   │   └── IBM_Assignment3_DeepSegNet_best.pth  # Best model weights
-│   ├── SegNet/          # Results for the SegNetMultiTask model
-│   │   ├── metrics/
-│   │   ├── plots/
-│   │   ├── SegNet_predicted_DW.h5         # Predicted DynamicWorld labels
-│   │   ├── SegNet_predicted_CLOUD.h5      # Predicted cloud masks
-│   │   ├── loss_curve.png                 # Training loss curve
-│   │   └── IBM_Assignment3_SegNet_best.pth  # Best model weights
-│   └── config.json      # Configuration file for experiments
-├── util/                # Utility functions and helper scripts
-│   ├── dw_type.py       # DynamicWorld label definitions
-│   ├── eval.py          # Evaluation metrics and functions
-│   ├── tools.py         # Miscellaneous helper functions
-│   ├── visualization.py # Visualization utilities
-│   └── .gitkeep
-├── dataset.py           # Dataset class definitions
-├── evaluate.py          # Script for evaluating the models
-├── generate_invalid_index.py # Preprocessing to generate invalid indices
-├── model.py             # Model architectures including SegNet and DeepSegNet
-├── params.yaml          # Hyperparameters and configurations
-├── predict.py           # Prediction script
-├── requirements.txt     # Required dependencies
-├── preprocess.py        # Data preprocessing pipeline
-├── train.py             # Model training script
-└── water_level.py       # Optional analysis for water dynamics
+├── other/                # Supporting scripts and notebooks
+│   ├── data_explorer.ipynb      # Notebook for exploring data
+│   ├── generate_invalid_index.py # Script for generating invalid indices
+│   └── preprocess.py            # Preprocessing pipeline for data preparation
+├── plots/                # Visualizations and analysis plots
+│   ├── dataexplore/      # Data exploration visualizations
+│   │   ├── test/         # Testing-related visualizations
+│   │   │   ├── train1/   # Visualizations for training dataset 1
+│   │   │   ├── train2/   # Visualizations for training dataset 2
+│   │   │   ├── train3/   # Visualizations for training dataset 3
+│   │   │   └── .gitkeep  # Placeholder for empty directories
+│   │   └── .gitkeep      # Placeholder for empty directories
+│   └── valid_area_selection.png # Plot showing valid area selection
+├── results/              # Training results including models, metrics, and plots
+│   ├── DeepSeg/          # Results for the DeepSeg model
+│   │   ├── metrics/      # Metrics analysis
+│   │   ├── plots/        # Loss curves and other visualizations
+│   │   ├── DeepSeg_predicted_DW.h5    # Predicted DynamicWorld labels
+│   │   ├── loss_curve.png             # Training loss curve
+│   │   └── IBM_Assignment3_DeepSeg.pth # Model weights
+│   ├── DeepSegNet/       # Results for the DeepSegNet model
+│   │   ├── metrics/      # Metrics analysis
+│   │   ├── plots/        # Loss curves and other visualizations
+│   │   ├── DeepSegNet_predicted_DW.h5 # Predicted DynamicWorld labels
+│   │   ├── DeepSegNet_predicted_CLOUD.h5 # Predicted cloud masks
+│   │   ├── loss_curve.png              # Training loss curve
+│   │   └── IBM_Assignment3_DeepSegNet_best.pth # Best model weights
+│   ├── SegNet/           # Results for the SegNet model
+│   │   ├── metrics/      # Metrics analysis
+│   │   ├── plots/        # Loss curves and other visualizations
+│   │   ├── SegNet_predicted_DW.h5     # Predicted DynamicWorld labels
+│   │   ├── SegNet_predicted_CLOUD.h5  # Predicted cloud masks
+│   │   ├── loss_curve.png             # Training loss curve
+│   │   └── IBM_Assignment3_SegNet_best.pth # Best model weights
+│   ├── Unet/             # Results for the Unet model
+│   │   ├── metrics/      # Metrics analysis
+│   │   ├── plots/        # Loss curves and other visualizations
+│   │   ├── Unet_predicted_DW.h5       # Predicted DynamicWorld labels
+│   │   ├── Unet_predicted_CLOUD.h5    # Predicted cloud masks
+│   │   ├── loss_curve.png             # Training loss curve
+│   │   └── IBM_Assignment3_Unet_best.pth # Best model weights
+│   └── config.json       # Configuration file for experiments
+├── util/                 # Utility functions and helper scripts
+│   ├── dw_type.py        # DynamicWorld label definitions
+│   ├── eval.py           # Evaluation metrics and functions
+│   ├── tools.py          # Miscellaneous helper functions
+│   ├── visualization.py  # Visualization utilities
+│   └── .gitkeep          # Placeholder for empty directories
+├── dataset.py            # Dataset class definitions
+├── evaluate.py           # Script for evaluating the models
+├── model.py              # Model architectures including SegNet, Unet, and DeepSegNet
+├── params.yaml           # Hyperparameters and configurations
+├── predict.py            # Prediction script
+├── requirements.txt      # Required dependencies
+├── train.py              # Model training script
+└── water_level.py        # Script for handling water level data
+
 ```
 
 ------

@@ -1,0 +1,12 @@
+torch~=2.2.1
+numpy~=1.26.4
+yaml~=0.2.5
+pyyaml~=6.0.1
+matplotlib~=3.8.3
+h5py~=3.12.1
+pillow~=10.2.0
+torchvision~=0.17.1
+wandb~=0.18.5
+tqdm~=4.66.2
+torchmetrics~=1.4.3
+gitdb~=4.0.11

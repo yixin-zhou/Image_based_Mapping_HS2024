@@ -53,7 +53,7 @@ Assignment3
 
 - **SegNetMultiTask**: A multi-task version of SegNet designed for land cover classification and cloud detection.
 - **DeepSegNetMultiTask**: An improved version with deeper architecture and skip connections for better multi-scale feature learning.
-- **Unet**: This Unet model was referred from the paper (...) for LULC classification.
+- **Unet**: This Unet model was referred from the paper (González-Vélez et al., 2022) for LULC classification.
 
 ### 2. Scripts
 

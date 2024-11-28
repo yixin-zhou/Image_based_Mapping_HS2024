@@ -114,90 +114,90 @@ def split_merge_hdf5(config):
                    'dw': h5py.File(f'data/{f}_DW.h5'),
                    'valid_mask': h5py.File(f'data/{f}_valid_mask.h5')} for f in files}
 
-    # Split train1 into training and validation
-    # valid_area = handles['train1']['valid_mask']['valid_mask']
-    # with h5py.File('data/train1_validation.h5', 'w') as val, h5py.File('data/train1_train.h5', 'w') as train:
-    #     for month in tqdm(month_list, desc='processing the data of train1'):
-    #         rgbnir = handles['train1']['rgbnir'][month]
-    #         sar = handles['train1']['sar'][month]
-    #         cloud = handles['train1']['cloud'][month]
-    #         label = handles['train1']['dw'][month]
-    #
-    #         rgbnir, sar, cloud, label = apply_valid_mask(rgbnir, sar, cloud, label, valid_area)
-    #
-    #         validation_rgbnir = rgbnir[:, int(3 * rgbnir.shape[1] / 4):, :]
-    #         validation_sar = sar[:, int(3 * rgbnir.shape[1] / 4):, :]
-    #         validation_cloud = cloud[:, int(3 * rgbnir.shape[1] / 4):, :]
-    #         validation_label = label[:, int(3 * rgbnir.shape[1] / 4):, :]
-    #
-    #         train_rgbnir = rgbnir[:, :int(3 * rgbnir.shape[1] / 4), :]
-    #         train_sar = sar[:, :int(3 * rgbnir.shape[1] / 4), :]
-    #         train_cloud = cloud[:, :int(3 * rgbnir.shape[1] / 4), :]
-    #         train_label = label[:, :int(3 * rgbnir.shape[1] / 4), :]
-    #
-    #         all_data_train = np.concatenate([train_rgbnir, train_sar, train_cloud, train_label], axis=-1)
-    #         all_data_validation = np.concatenate(
-    #             [validation_rgbnir, validation_sar, validation_cloud, validation_label],
-    #             axis=-1)
-    #         val.create_dataset(month,
-    #                            data=all_data_validation,
-    #                            chunks=(chunk_size, chunk_size, all_data_validation.shape[-1]),
-    #                            compression="gzip",
-    #                            compression_opts=9
-    #                            )
-    #
-    #         train.create_dataset(month,
-    #                              data=all_data_train,
-    #                              chunks=(chunk_size, chunk_size, all_data_train.shape[-1]),
-    #                              compression="gzip",
-    #                              compression_opts=9
-    #                              )
-    #     print("train1 has been split into data/train1_train.h5 and data/train1_validation.h5")
-    #
-    # # Split train2 and 3 into training and validation
-    # for i in [2, 3]:
-    #     valid_area = handles[f'train{i}']['valid_mask']['valid_mask']
-    #     with h5py.File(f'data/train{i}_validation.h5', 'w') as val, h5py.File(f'data/train{i}_train.h5', 'w') as train:
-    #         for month in tqdm(month_list, desc=f'processing the data of train{i}'):
-    #             rgbnir = handles[f'train{i}']['rgbnir'][month]
-    #             sar = handles[f'train{i}']['sar'][month]
-    #             cloud = handles[f'train{i}']['cloud'][month]
-    #             label = handles[f'train{i}']['dw'][month]
-    #
-    #             rgbnir, sar, cloud, label = apply_valid_mask(rgbnir, sar, cloud, label, valid_area)
-    #
-    #             validation_rgbnir = rgbnir[int(3 * rgbnir.shape[0] / 4):, :, :]
-    #             validation_sar = sar[int(3 * rgbnir.shape[0] / 4):, :, :]
-    #             validation_label = label[int(3 * rgbnir.shape[0] / 4):, :, :]
-    #             validation_cloud = cloud[int(3 * rgbnir.shape[0] / 4):, :, :]
-    #
-    #             train_rgbnir = rgbnir[:int(3 * rgbnir.shape[0] / 4), :, :]
-    #             train_sar = sar[:int(3 * rgbnir.shape[0] / 4), :, :]
-    #             train_label = label[:int(3 * rgbnir.shape[0] / 4), :, :]
-    #             train_cloud = cloud[:int(3 * rgbnir.shape[0] / 4), :, :]
-    #
-    #             all_data_train = np.concatenate(
-    #                 [train_rgbnir, train_sar, train_cloud, train_label],
-    #                 axis=-1)
-    #             all_data_validation = np.concatenate(
-    #                 [validation_rgbnir, validation_sar, validation_cloud, validation_label],
-    #                 axis=-1)
-    #
-    #             val.create_dataset(month,
-    #                                data=all_data_validation,
-    #                                chunks=(chunk_size, chunk_size, all_data_validation.shape[-1]),
-    #                                compression="gzip",
-    #                                compression_opts=9
-    #                                )
-    #
-    #             train.create_dataset(month,
-    #                                  data=all_data_train,
-    #                                  chunks=(chunk_size, chunk_size, all_data_train.shape[-1]),
-    #                                  compression="gzip",
-    #                                  compression_opts=9
-    #                                  )
-    #
-    #     print(f"train{i} has been split into data/train{i}_train.h5 and data/train{i}_validation.h5")
+    Split train1 into training and validation
+    valid_area = handles['train1']['valid_mask']['valid_mask']
+    with h5py.File('data/train1_validation.h5', 'w') as val, h5py.File('data/train1_train.h5', 'w') as train:
+        for month in tqdm(month_list, desc='processing the data of train1'):
+            rgbnir = handles['train1']['rgbnir'][month]
+            sar = handles['train1']['sar'][month]
+            cloud = handles['train1']['cloud'][month]
+            label = handles['train1']['dw'][month]
+    
+            rgbnir, sar, cloud, label = apply_valid_mask(rgbnir, sar, cloud, label, valid_area)
+    
+            validation_rgbnir = rgbnir[:, int(3 * rgbnir.shape[1] / 4):, :]
+            validation_sar = sar[:, int(3 * rgbnir.shape[1] / 4):, :]
+            validation_cloud = cloud[:, int(3 * rgbnir.shape[1] / 4):, :]
+            validation_label = label[:, int(3 * rgbnir.shape[1] / 4):, :]
+    
+            train_rgbnir = rgbnir[:, :int(3 * rgbnir.shape[1] / 4), :]
+            train_sar = sar[:, :int(3 * rgbnir.shape[1] / 4), :]
+            train_cloud = cloud[:, :int(3 * rgbnir.shape[1] / 4), :]
+            train_label = label[:, :int(3 * rgbnir.shape[1] / 4), :]
+    
+            all_data_train = np.concatenate([train_rgbnir, train_sar, train_cloud, train_label], axis=-1)
+            all_data_validation = np.concatenate(
+                [validation_rgbnir, validation_sar, validation_cloud, validation_label],
+                axis=-1)
+            val.create_dataset(month,
+                               data=all_data_validation,
+                               chunks=(chunk_size, chunk_size, all_data_validation.shape[-1]),
+                               compression="gzip",
+                               compression_opts=9
+                               )
+    
+            train.create_dataset(month,
+                                 data=all_data_train,
+                                 chunks=(chunk_size, chunk_size, all_data_train.shape[-1]),
+                                 compression="gzip",
+                                 compression_opts=9
+                                 )
+        print("train1 has been split into data/train1_train.h5 and data/train1_validation.h5")
+    
+    # Split train2 and 3 into training and validation
+    for i in [2, 3]:
+        valid_area = handles[f'train{i}']['valid_mask']['valid_mask']
+        with h5py.File(f'data/train{i}_validation.h5', 'w') as val, h5py.File(f'data/train{i}_train.h5', 'w') as train:
+            for month in tqdm(month_list, desc=f'processing the data of train{i}'):
+                rgbnir = handles[f'train{i}']['rgbnir'][month]
+                sar = handles[f'train{i}']['sar'][month]
+                cloud = handles[f'train{i}']['cloud'][month]
+                label = handles[f'train{i}']['dw'][month]
+    
+                rgbnir, sar, cloud, label = apply_valid_mask(rgbnir, sar, cloud, label, valid_area)
+    
+                validation_rgbnir = rgbnir[int(3 * rgbnir.shape[0] / 4):, :, :]
+                validation_sar = sar[int(3 * rgbnir.shape[0] / 4):, :, :]
+                validation_label = label[int(3 * rgbnir.shape[0] / 4):, :, :]
+                validation_cloud = cloud[int(3 * rgbnir.shape[0] / 4):, :, :]
+    
+                train_rgbnir = rgbnir[:int(3 * rgbnir.shape[0] / 4), :, :]
+                train_sar = sar[:int(3 * rgbnir.shape[0] / 4), :, :]
+                train_label = label[:int(3 * rgbnir.shape[0] / 4), :, :]
+                train_cloud = cloud[:int(3 * rgbnir.shape[0] / 4), :, :]
+    
+                all_data_train = np.concatenate(
+                    [train_rgbnir, train_sar, train_cloud, train_label],
+                    axis=-1)
+                all_data_validation = np.concatenate(
+                    [validation_rgbnir, validation_sar, validation_cloud, validation_label],
+                    axis=-1)
+    
+                val.create_dataset(month,
+                                   data=all_data_validation,
+                                   chunks=(chunk_size, chunk_size, all_data_validation.shape[-1]),
+                                   compression="gzip",
+                                   compression_opts=9
+                                   )
+    
+                train.create_dataset(month,
+                                     data=all_data_train,
+                                     chunks=(chunk_size, chunk_size, all_data_train.shape[-1]),
+                                     compression="gzip",
+                                     compression_opts=9
+                                     )
+    
+        print(f"train{i} has been split into data/train{i}_train.h5 and data/train{i}_validation.h5")
 
     # Merge the test data
     valid_area = handles['test']['valid_mask']['valid_mask']

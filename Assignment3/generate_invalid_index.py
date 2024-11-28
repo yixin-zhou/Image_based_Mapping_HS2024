@@ -21,6 +21,9 @@ def selection_criteria(input_patch, in_channels=8):
     # Ensure the cloud array does not contain the value 99
     if np.any(cloud == 99):
         return False
+    # # Ensure no cloudy pixels
+    # if np.any(cloud == 1):
+    #     return False
     # Ensure the dw array does not contain the value 9.0
     if np.any(np.isclose(dw, 9.0, atol=1e-6)):
         return False

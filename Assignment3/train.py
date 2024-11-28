@@ -2,7 +2,7 @@ import torch.nn as nn
 import torch.optim as optim
 from util.tools import load_params, seed, load_invalid_indices
 from util.dw_type import DynamicWorldLabels
-from model import SegNetMultiTask, DeepSegNetMultiTask, UNetBasic
+from model import SegNetMultiTask, DeepSegNetMultiTask, UNetBasic, DeepSegNet
 import wandb
 import torch
 from tqdm import tqdm
@@ -92,11 +92,13 @@ if project_name == 'DeepSegNet':
 elif project_name == 'SegNet':
     model = SegNetMultiTask(num_classes_main=num_classes_main,
                             num_classes_aux=2).to(device)
+elif project_name == 'DeepSeg':
+    model = DeepSegNet(num_classes_main=num_classes_main).to(device)
 elif project_name == 'Unet':
     model = UNetBasic(num_classes_main=num_classes_main,
                       num_classes_aux=2).to(device)
 else:
-    raise ValueError("Model should be 'DeepSegNet', 'SegNet' or 'Unet'.")
+    raise ValueError("Model should be 'DeepSegNet', 'SegNet', 'DeepSeg' or 'Unet'.")
 
 # Optimizer and loss function
 optimizer = torch.optim.Adam(model.parameters(), lr=learning_rate, weight_decay=l2_lambda)
@@ -142,6 +144,11 @@ for epoch in range(num_epochs):
         loss_aux = criterion_aux(aux_output, cloud_patch)
         loss = loss_main + loss_weight * loss_aux
 
+        # # DeepSeg:
+        # outputs = model(input_patch)
+        # main_output = outputs['main']
+        # loss = criterion_main(main_output, dw_patch)
+
         # Backward pass and optimization
         optimizer.zero_grad()
         loss.backward()
@@ -177,6 +184,11 @@ for epoch in range(num_epochs):
             loss_main = criterion_main(main_output, dw_patch)
             loss_aux = criterion_aux(aux_output, cloud_patch)
             val_loss = loss_main + loss_weight * loss_aux
+
+            # # DeepSeg:
+            # outputs = model(input_patch)
+            # main_output = outputs['main']
+            # val_loss = criterion_main(main_output, dw_patch)
 
             # Accumulate validation loss
             running_val_loss += val_loss.item()

@@ -1,3 +1,4 @@
+import time
 import h5py
 from dataset import SentinelDataset
 from torch.utils.data import DataLoader, ConcatDataset
@@ -22,7 +23,6 @@ seeds = config['SEED']
 patch_size = config['patch_size']  # Patch size for training
 batch_size = config['batch_size']  # Batch size for training
 stride = config['stride']  # Stride for patch extraction
-num_epochs = config['epoch']  # Number of epochs
 num_workers = config['num_workers']  # Number of workers for DataLoader
 learning_rate = config['learning_rate']  # Learning rate for optimizer
 l2_lambda = config['l2_lamda']  # L2 regularization (weight decay)
@@ -44,22 +44,23 @@ train_dataset = ConcatDataset(
 
 train_loader = DataLoader(train_dataset, batch_size=batch_size, num_workers=num_workers, shuffle=True)
 
-for epoch in range(num_epochs):
+start_time = time.time()
+for epoch in range(1):
     model.train()
     running_train_loss = 0.0
     for batch_idx, (input_patch, cloud_patch, dw_patch) in enumerate(
-            tqdm(train_loader, desc=f"Training Epoch {epoch + 1}/{num_epochs}")):
+            tqdm(train_loader, desc=f"Training One Test Epoch ")):
         input_patch, cloud_patch, dw_patch = (
             input_patch.to(dtype=torch.float32, device=device),
             cloud_patch.to(device),
             dw_patch.to(device)
         )
 
-        assert torch.all((dw_patch >= 0) & (dw_patch < num_classes_main)), \
-            f"dw_patch contains invalid values: {dw_patch.unique()}"
-
-        assert torch.all((cloud_patch == 0) | (cloud_patch == 1)), \
-            f"cloud_patch contains invalid values: {cloud_patch.unique()}"
+        # assert torch.all((dw_patch >= 0) & (dw_patch < num_classes_main)), \
+        #     f"dw_patch contains invalid values: {dw_patch.unique()}"
+        #
+        # assert torch.all((cloud_patch == 0) | (cloud_patch == 1)), \
+        #     f"cloud_patch contains invalid values: {cloud_patch.unique()}"
 
         outputs = model(input_patch)
         main_output = outputs['main']
@@ -76,3 +77,7 @@ for epoch in range(num_epochs):
         running_train_loss += loss.item()
 
     train_loss = running_train_loss / len(train_loader)
+
+end_time = time.time()
+duration = end_time - start_time
+print(f'The duration of training one epoch based on Yixin\'s method is {duration}s.')

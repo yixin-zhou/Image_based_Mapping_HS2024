@@ -1,8 +1,10 @@
 import h5py
 from dataset import SentinelDataset
-from torch.utils.data import DataLoader
+from torch.utils.data import DataLoader, ConcatDataset
 from model import DeepSegNet
 import torch
+
+from preprocess import handles
 from util.tools import load_params
 from util.dw_type import DynamicWorldLabels
 from tqdm import tqdm
@@ -35,8 +37,11 @@ criterion_main = nn.CrossEntropyLoss()
 criterion_aux = nn.CrossEntropyLoss()
 optimizer = torch.optim.Adam(model.parameters(), lr=learning_rate, weight_decay=l2_lambda)
 
-handle = h5py.File('data/train1_chunks.h5')
-train_dataset = SentinelDataset(handle=handle)
+train_dataset = ConcatDataset(
+    [SentinelDataset(handle=h5py.File(f'data/train{i}_chunks.h5'))
+     for i in range(1, 4)]
+)
+
 train_loader = DataLoader(train_dataset, batch_size=batch_size, num_workers=num_workers, shuffle=True)
 
 for epoch in range(num_epochs):

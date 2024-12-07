@@ -6,7 +6,7 @@ from tqdm import tqdm
 
 config = load_params()
 month_list = config['month_list']
-filenames = ['train1']
+filenames = config['files']
 patch_size = config['patch_size']
 stride = config['stride']
 # filenames = config['files']
@@ -52,14 +52,15 @@ for filename in filenames:
                                    shape=(0, patch_size, patch_size, total_channels),
                                    maxshape=(max_patches_num, patch_size, patch_size, total_channels),
                                    chunks=(1, patch_size, patch_size, total_channels),
-                                   dtype=np.float32)
+                                   dtype=np.float32,
+                                   )
 
         patch_count = 0
-        for i in tqdm(range(0, h, stride), desc='extracting patches'):
-            for j in range(0, w, stride):
-                patch = extract_patch(handles=handles, month='Jan', row_start=i, col_start=j)
-                if patch is not None:
-                    dataset.resize((patch_count + 1, patch_size, patch_size, total_channels))
-                    dataset[patch_count] = patch
-                    patch_count += 1
-
+        for month in tqdm(month_list, desc=f'Extracting Patches for {filename}'):
+            for i in range(0, h, stride):
+                for j in range(0, w, stride):
+                    patch = extract_patch(handles=handles, month=month, row_start=i, col_start=j)
+                    if patch is not None:
+                        dataset.resize((patch_count + 1, patch_size, patch_size, total_channels))
+                        dataset[patch_count] = patch
+                        patch_count += 1

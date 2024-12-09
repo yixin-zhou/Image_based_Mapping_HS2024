@@ -3,12 +3,7 @@ import numpy as np
 
 def load_month_data_chunked(f, month_key, chunk_start, chunk_size, shape):
     try:
-        data = f[month_key][chunk_start:chunk_start + chunk_size, :, :]  # shape: (chunk_size, width, channels)
-        
-        if np.isnan(data).any():
-            print(f"NaN detected in {month_key} chunk rows {chunk_start}-{chunk_start + chunk_size}, skipping.")
-            return None
-        
+        data = f[month_key][chunk_start:chunk_start+chunk_size, :, :]  # shape: (chunk_size, width, channels)
         return data
     except Exception as e:
         print(f"Error loading data for {month_key} chunk: {e}")
@@ -16,9 +11,10 @@ def load_month_data_chunked(f, month_key, chunk_start, chunk_size, shape):
 
 def create_separate_4d_datasets_chunked(input_filenames, output_file, chunk_size=500):
     try:
-        height, width, channels = (11161, 11160, 8)
+        height, width, channels = (11161, 11160, 8)  
 
         with h5py.File(output_file, 'w') as out_f:
+
             all_data_ds = out_f.create_dataset('all_data', shape=(height, width, channels, 12),
                                                dtype='f4', compression='gzip')
 
@@ -30,6 +26,7 @@ def create_separate_4d_datasets_chunked(input_filenames, output_file, chunk_size
 
                 for chunk_start in range(0, height, chunk_size):
                     chunk_end = min(chunk_start + chunk_size, height)
+                    print(f"  Processing rows {chunk_start}-{chunk_end}...")
 
                     chunk_data_list = []
                     for filename in input_filenames:
@@ -40,7 +37,7 @@ def create_separate_4d_datasets_chunked(input_filenames, output_file, chunk_size
 
                     if chunk_data_list:
                         chunk_data_combined = np.concatenate(chunk_data_list, axis=-1)  # shape: (chunk_size, width, 8)
-                        month_data[chunk_start:chunk_end, :, :] = chunk_data_combined 
+                        month_data[chunk_start:chunk_end, :, :] = chunk_data_combined
 
                 all_data_ds[:, :, :, month] = month_data
                 print(f"  Data for month {month_key} stored.")

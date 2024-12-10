@@ -1,6 +1,5 @@
 import h5py
 import torch.nn as nn
-import torch.optim as optim
 from util.tools import load_params, seed, load_invalid_indices, embed_input_patch
 from util.dw_type import DynamicWorldLabels
 from model import CNN3DLateFusionNet
@@ -104,13 +103,10 @@ final_model_path = os.path.join(save_space, f'{project_name}_Hard_CNNTransformer
 
 embedding = nn.Embedding(num_classes_main, embed_dim).to(device)
 
-
 # Initialize metrics for validation
 precision_metric = MulticlassPrecision(num_classes=num_classes_main, average="macro").to(device)
 recall_metric = MulticlassRecall(num_classes=num_classes_main, average="macro").to(device)
 f1_metric = MulticlassF1Score(num_classes=num_classes_main, average="macro").to(device)
-
-
 
 # Begin training
 for epoch in range(num_epochs):
@@ -127,14 +123,13 @@ for epoch in range(num_epochs):
 
         embedded_input = embed_input_patch(input_patch, embedding=embedding, embed_dim=embed_dim)
 
-        predictions = model(embedded_input) # [batch_size, H, W, num_classes]
+        predictions = model(embedded_input)  # [batch_size, H, W, num_classes]
 
         # Assert to check the shape of predictions
         assert predictions.shape[:3] == dw_patch.shape, \
             f"Shape mismatch: predictions {predictions.shape[:3]} vs dw_patch {dw_patch.shape}"
         assert predictions.shape[3] == num_classes_main, \
             f"Number of classes mismatch: predictions {predictions.shape[3]} vs expected {num_classes_main}"
-
 
         predictions = predictions.permute(0, 3, 1, 2)  # [batch_size, num_classes, H, W]
         loss = criterion(predictions, dw_patch)

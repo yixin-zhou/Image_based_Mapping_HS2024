@@ -1,0 +1,47 @@
+macro: precision=0.3166, recall=0.1749, f1-score=0.1738
+
+Class 0: WATER
+  Precision: 0.8536
+  Recall: 0.3046
+  F1-Score: 0.4490
+
+Class 1: TREES
+  Precision: 0.1536
+  Recall: 0.4210
+  F1-Score: 0.2251
+
+Class 2: GRASS
+  Precision: 0.0205
+  Recall: 0.0750
+  F1-Score: 0.0323
+
+Class 3: FLOODED_VEGETATION
+  Precision: 0.0745
+  Recall: 0.0325
+  F1-Score: 0.0452
+
+Class 4: CROPS
+  Precision: 0.7420
+  Recall: 0.1381
+  F1-Score: 0.2328
+
+Class 5: SHRUBS
+  Precision: 0.3880
+  Recall: 0.5290
+  F1-Score: 0.4477
+
+Class 6: BUILT_UP
+  Precision: 0.0000
+  Recall: 0.0000
+  F1-Score: 0.0000
+
+Class 7: BARE
+  Precision: 0.6172
+  Recall: 0.0741
+  F1-Score: 0.1323
+
+Class 8: SNOW_AND_ICE
+  Precision: 0.0000
+  Recall: 0.0000
+  F1-Score: 0.0000
+

@@ -21,15 +21,15 @@ hdf5_chunk_size: 128
 # Below are parameters for model training
 device: 'cuda'
 model_name: 'IBM_Assignment4'
-project_name: 'LateFusion_Hard_CNN3D'
+project_name: 'LateFusion_Hard_CNN3D_5'
 wandb_key: '78ca1f862ad9d2da640d58d1d18e1162a9358659'
 SEED: 42
-timestamp: 3
+timestamp: 5
 embed_dim: 4
 patch_size: 128
 batch_size: 256
 stride: 64
-epoch: 30
+epoch: 40
 num_workers: 12
 learning_rate: 0.001
 l2_lamda: 0.001

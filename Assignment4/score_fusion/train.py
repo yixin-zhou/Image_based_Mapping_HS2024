@@ -98,8 +98,8 @@ train_loader = DataLoader(train_dataset, batch_size=batch_size, num_workers=num_
 val_loader = DataLoader(val_dataset, batch_size=batch_size, num_workers=num_workers, shuffle=False)
 
 best_val_loss = float('inf')
-best_model_path = os.path.join(save_space, f'{project_name}_Hard_CNNTransformer_best.pth')
-final_model_path = os.path.join(save_space, f'{project_name}_Hard_CNNTransformer.pth')
+best_model_path = os.path.join(save_space, f'{project_name}_Hard_best.pth')
+final_model_path = os.path.join(save_space, f'{project_name}_Hard.pth')
 
 embedding = nn.Embedding(num_classes_main, embed_dim).to(device)
 
@@ -107,6 +107,8 @@ embedding = nn.Embedding(num_classes_main, embed_dim).to(device)
 precision_metric = MulticlassPrecision(num_classes=num_classes_main, average="macro").to(device)
 recall_metric = MulticlassRecall(num_classes=num_classes_main, average="macro").to(device)
 f1_metric = MulticlassF1Score(num_classes=num_classes_main, average="macro").to(device)
+
+scaler = torch.cuda.amp.GradScaler()
 
 # Begin training
 for epoch in range(num_epochs):
@@ -135,8 +137,9 @@ for epoch in range(num_epochs):
         loss = criterion(predictions, dw_patch)
 
         optimizer.zero_grad()
-        loss.backward()
-        optimizer.step()
+        scaler.scale(loss).backward()
+        scaler.step(optimizer)
+        scaler.update()
 
         running_train_loss += loss.item()
 

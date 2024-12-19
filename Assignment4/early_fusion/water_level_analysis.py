@@ -9,7 +9,6 @@ def count_valid_water_pixels(data, valid_mask, water_label=0):
     """
     water_pixel_counts = {}
     for month, month_data in data.items():
-        # Restrict counting to valid areas
         water_pixel_counts[month] = np.sum((month_data == water_label) & (valid_mask == 1))
     return water_pixel_counts
 

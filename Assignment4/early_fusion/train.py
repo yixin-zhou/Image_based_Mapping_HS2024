@@ -58,9 +58,9 @@ avg_recalls = []
 # Load the invalid indices from txt files.
 invalid_indices = load_invalid_indices(timestamp=project_timestamp)
 
-train_handles = [h5py.File(f'data/reorganized/train{i}_train_chunks_{project_timestamp}.h5')
+train_handles = [h5py.File(f'data/reorganized_{project_timestamp}/train{i}_train_chunks_{project_timestamp}.h5')
                  for i in range(1, 4)]
-val_handles = [h5py.File(f'data/reorganized/train{i}_validation_chunks_{project_timestamp}.h5')
+val_handles = [h5py.File(f'data/reorganized_{project_timestamp}/train{i}_validation_chunks_{project_timestamp}.h5')
                for i in range(1, 4)]
 
 train_dataset = ConcatDataset(

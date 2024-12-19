@@ -14,23 +14,24 @@ config = load_params()
 month_list = config['month_list']
 model_name = config['model_name']
 project_name = config['project_name']
+project_timestamp = config['timestamp']
 num_classes = len(DynamicWorldLabels)
 device = config['device']
 device = torch.device(device)
-results_path = 'results/EarlyFusion_CNN_5/EarlyFusion_CNN_5_predicted_DW.h5'
+results_path = f'results/EarlyFusion_CNN_{project_timestamp}/EarlyFusion_CNN_{project_timestamp}_predicted_DW.h5'
 
-# # plot the predicted DW labels for each month
-# with h5py.File(results_path, 'r') as file:
-#     plot_savepath = os.path.join('results', project_name, 'plots')
-#     os.makedirs(plot_savepath, exist_ok=True)
-#     for month in month_list:
-#         output_dw = file[month][...]
+# plot the predicted DW labels for each month
+with h5py.File(results_path, 'r') as file:
+    plot_savepath = os.path.join('results', project_name, 'plots')
+    os.makedirs(plot_savepath, exist_ok=True)
+    for month in month_list:
+        output_dw = file[month][...]
 
-#         visualize_dw_type(output_dw,
-#                         title=f'Predicted DynamicWorld Labels on {month}',
-#                         title_loc='bottom',
-#                         savepath=os.path.join(plot_savepath, f"predicted_DW_{month}.png"),
-#                         show=False)
+        visualize_dw_type(output_dw,
+                        title=f'Predicted DynamicWorld Labels on {month}',
+                        title_loc='bottom',
+                        savepath=os.path.join(plot_savepath, f"predicted_DW_{month}.png"),
+                        show=False)
 
 
 confusion_matrices = []
@@ -65,6 +66,31 @@ with h5py.File(results_path, 'r') as predicted_dw, h5py.File('data_raw/test_DW_n
 
         conf_matrix = conf_matrix_metric(valid_y_pred, valid_y_true)
         confusion_matrices.append(conf_matrix)
+
+        ##########################################################################
+        log_filepath = os.path.join('results', f'{project_name}/metrics')
+        log_file = os.path.join(log_filepath, f'metrics_log_all_{month}.txt')
+        logger = logging.getLogger(f"metrics_{month}")
+        logger.setLevel(logging.INFO)
+
+        handler = logging.FileHandler(log_file)
+        handler.setFormatter(logging.Formatter("%(message)s"))
+        logger.addHandler(handler)
+
+        precision_per_class, recall_per_class, f1_score_per_class, precision, recall, f1_score = calculate_metrics_from_conf_matrix(
+            conf_matrix, method='macro')
+
+        logger.info(f"macro: precision={precision:.4f}, recall={recall:.4f}, f1-score={f1_score:.4f}")
+        logger.info("")
+
+        # num_classes = len(DynamicWorldLabels)-1 if remove_snow else len(DynamicWorldLabels)
+        for i in range(num_classes):
+            logger.info(f"Class {i}: {DynamicWorldLabels(i).name}")
+            logger.info(f"  Precision: {precision_per_class[i]:.4f}")
+            logger.info(f"  Recall: {recall_per_class[i]:.4f}")
+            logger.info(f"  F1-Score: {f1_score_per_class[i]:.4f}")
+            logger.info("")
+        ##########################################################################
 
 
 summed_conf_matrix = torch.stack(confusion_matrices).sum(dim=0)
